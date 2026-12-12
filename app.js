@@ -12,8 +12,6 @@
     filter: 'all',
     search: '',
     promoPhase: '',
-    storageImageTransformsAvailable: false,
-    storageImageTransformChecked: false,
     lastFocusedElement: null
   };
 
@@ -153,96 +151,81 @@
     container.append(fallback);
   }
 
-  function transformedStorageImageUrl(source, width, height) {
-    try {
-      const url = new URL(source);
-      const objectPath = '/storage/v1/object/public/';
-      if (!url.pathname.includes(objectPath)) return source;
-      url.pathname = url.pathname.replace(objectPath, '/storage/v1/render/image/public/');
-      url.searchParams.set('width', String(width));
-      url.searchParams.set('height', String(height));
-      url.searchParams.set('resize', 'contain');
-      url.searchParams.set('quality', '78');
-      return url.toString();
-    } catch {
-      return source;
-    }
-  }
-
-  function probeStorageImageTransforms(products) {
-    if (state.storageImageTransformChecked) return;
-    state.storageImageTransformChecked = true;
-    const sample = products.find(product =>
-      typeof product.image_url === 'string' &&
-      product.image_url.includes('/storage/v1/object/public/')
-    );
-    if (!sample) return;
-
-    const probe = new Image();
-    let settled = false;
-    const finish = available => {
-      if (settled) return;
-      settled = true;
-      window.clearTimeout(timeoutId);
-      state.storageImageTransformsAvailable = available;
-      if (available) {
-        renderProducts();
-        renderCart();
-      }
-    };
-    const timeoutId = window.setTimeout(() => finish(false), 2800);
-    probe.onload = () => finish(true);
-    probe.onerror = () => finish(false);
-    probe.src = transformedStorageImageUrl(sample.image_url, 320, 400);
+  function optimizedImageUrl(source, width, height, quality = 82) {
+    const url = new URL('https://wsrv.nl/');
+    url.searchParams.set('url', source);
+    url.searchParams.set('w', String(width));
+    url.searchParams.set('h', String(height));
+    url.searchParams.set('fit', 'contain');
+    url.searchParams.set('cbg', 'fff');
+    url.searchParams.set('output', 'webp');
+    url.searchParams.set('q', String(quality));
+    url.searchParams.set('maxage', '1y');
+    return url.toString();
   }
 
   function productImage(product, className, eager = false) {
     const frame = createElement('div', className);
-    if (product.image_url) {
-      const image = createElement('img');
-      const originalUrl = product.image_url;
-      const dimensions = className === 'cart-photo'
-        ? { width: 180, height: 220 }
-        : className === 'dialog-photo'
-          ? { width: 960, height: 1200 }
-          : { width: 640, height: 800 };
-      const imageUrl = state.storageImageTransformsAvailable
-        ? transformedStorageImageUrl(originalUrl, dimensions.width, dimensions.height)
-        : originalUrl;
-
-      image.alt = text(product.name_ar) || 'منتج أهل العود';
-      image.loading = eager ? 'eager' : 'lazy';
-      image.decoding = 'async';
-      image.fetchPriority = eager ? 'high' : 'low';
-      image.width = dimensions.width;
-      image.height = dimensions.height;
-      image.sizes = className === 'cart-photo'
-        ? '88px'
-        : className === 'dialog-photo'
-          ? '(max-width: 760px) 92vw, 48vw'
-          : '(max-width: 760px) 46vw, (max-width: 1100px) 30vw, 240px';
-      image.referrerPolicy = 'no-referrer';
-      image.classList.add('image-pending');
-
-      image.addEventListener('load', () => image.classList.remove('image-pending'), { once: true });
-      image.addEventListener('error', () => {
-        if (imageUrl !== originalUrl) {
-          image.src = originalUrl;
-          image.onerror = () => {
-            image.remove();
-            imageFallback(frame, text(product.name_ar));
-          };
-          return;
-        }
-        image.remove();
-        imageFallback(frame, text(product.name_ar));
-      }, { once: true });
-      image.src = imageUrl;
-      frame.append(image);
-    } else {
+    if (!product.image_url) {
       imageFallback(frame, text(product.name_ar));
+      return frame;
     }
+
+    const originalUrl = product.image_url;
+    const isCart = className === 'cart-photo';
+    const isDetail = className === 'dialog-photo';
+    const sizes = isCart
+      ? '88px'
+      : isDetail
+        ? '(max-width: 760px) 92vw, 48vw'
+        : '(max-width: 760px) 46vw, (max-width: 1100px) 30vw, 240px';
+    const variants = isCart
+      ? [{ width: 180, height: 220 }, { width: 360, height: 440 }]
+      : isDetail
+        ? [{ width: 720, height: 900 }, { width: 1100, height: 1375 }]
+        : [{ width: 360, height: 450 }, { width: 720, height: 900 }];
+
+    const image = createElement('img');
+    let originalFallbackUsed = false;
+    const small = optimizedImageUrl(originalUrl, variants[0].width, variants[0].height, isDetail ? 84 : 80);
+    const large = optimizedImageUrl(originalUrl, variants[1].width, variants[1].height, 84);
+
+    image.alt = text(product.name_ar) || 'منتج أهل العود';
+    image.loading = eager ? 'eager' : 'lazy';
+    image.decoding = 'async';
+    image.fetchPriority = eager ? 'high' : 'auto';
+    image.width = variants[0].width;
+    image.height = variants[0].height;
+    image.sizes = sizes;
+    image.referrerPolicy = 'no-referrer';
+    image.classList.add('image-pending');
+    image.srcset = small + ' ' + variants[0].width + 'w, ' + large + ' ' + variants[1].width + 'w';
+    image.src = small;
+
+    image.addEventListener('load', () => image.classList.remove('image-pending'));
+    image.addEventListener('error', () => {
+      if (!originalFallbackUsed) {
+        originalFallbackUsed = true;
+        image.removeAttribute('srcset');
+        image.src = originalUrl;
+        return;
+      }
+      image.remove();
+      imageFallback(frame, text(product.name_ar));
+    });
+    frame.append(image);
     return frame;
+  }
+
+  function initHeroImage() {
+    const image = $('.hero-image-frame img[data-original-src]');
+    if (!image) return;
+    let originalFallbackUsed = false;
+    image.addEventListener('error', () => {
+      if (originalFallbackUsed) return;
+      originalFallbackUsed = true;
+      image.src = image.dataset.originalSrc;
+    });
   }
 
   function renderProductCard(product) {
@@ -608,7 +591,6 @@
       renderCategoryFilters();
       renderProducts();
       renderCart();
-      probeStorageImageTransforms(state.products);
 
       if (!state.products.length) {
         root.append(createElement('div', 'empty-state', 'لا توجد منتجات منشورة حاليًا.'));
@@ -692,6 +674,7 @@
     setText('#year', String(new Date().getFullYear()));
     loadCart();
     initSearch();
+    initHeroImage();
     initNavigation();
     initCart();
     initDialog();
