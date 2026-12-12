@@ -1,20 +1,21 @@
-const CACHE_NAME = 'ahl-al-oud-v12-fix-supabase-key-20261212';
+const CACHE_NAME = 'ahl-al-oud-v13-20261212-final-loadfix';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=20261212-fix-supabase-key',
-  './app.js?v=20261212-fix-supabase-key',
+  './styles.css?v=20261212-final-loadfix',
+  './app.js?v=20261212-final-loadfix',
   './config.js',
   './manifest.webmanifest?v=20261212-christmas-red',
   './assets/icon.svg?v=20261212-christmas-red',
-  './reference-theme.css?v=20261212-fix-supabase-key',
-  './reference-theme.js?v=20261212-fix-supabase-key',
-  './assets/christmas-hero.svg?v=20261212-final'
+  './reference-theme.css?v=20261212-final-loadfix',
+  './reference-theme.js?v=20261212-final-loadfix',
+  './assets/christmas-hero.svg?v=20261212-sharp'
 ];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
+    // Cache only the files required to paint the storefront shell.
     await cache.addAll(CORE_ASSETS);
     await self.skipWaiting();
   })());
@@ -40,8 +41,8 @@ self.addEventListener('fetch', event => {
 
   const isDocument = request.mode === 'navigate' ||
     url.pathname.endsWith('.html') || url.pathname.endsWith('/');
-  const isScriptOrStyle = /\.(js|css)$/i.test(url.pathname);
-  const isLocalImage = /\.(png|jpe?g|webp|svg)$/i.test(url.pathname);
+  const isScriptOrStyle = /\\.(js|css)$/i.test(url.pathname);
+  const isLocalImage = /\\.(png|jpe?g|webp|svg)$/i.test(url.pathname);
 
   if (isDocument || isScriptOrStyle) {
     event.respondWith((async () => {

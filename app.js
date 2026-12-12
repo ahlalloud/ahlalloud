@@ -253,7 +253,7 @@
       return;
     }
 
-    visible.forEach((product, index) => root.append(renderProductCard(product, index === 0)));
+    visible.forEach((product, index) => root.append(renderProductCard(product, index < 3)));
   }
 
   function setSearchValue(value) {
