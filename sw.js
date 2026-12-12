@@ -1,15 +1,15 @@
-const CACHE_NAME = 'ahl-al-oud-v18-launch-final-20261212';
+const CACHE_NAME = 'ahl-al-oud-v19-launch-final-20261212';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=20261212-launch-final-01',
-  './app.js?v=20261212-launch-final-01',
-  './config.js?v=20261212-launch-final-01',
-  './manifest.webmanifest?v=20261212-launch-final-01',
-  './assets/icon.svg?v=20261212-launch-final-01',
-  './reference-theme.css?v=20261212-launch-final-01',
-  './reference-theme.js?v=20261212-launch-final-01',
-  './assets/christmas-hero.webp?v=20261212-launch-final-01'
+  './styles.css?v=20261212-launch-final-02',
+  './app.js?v=20261212-launch-final-02',
+  './config.js?v=20261212-launch-final-02',
+  './manifest.webmanifest?v=20261212-launch-final-02',
+  './assets/icon.svg?v=20261212-launch-final-02',
+  './reference-theme.css?v=20261212-launch-final-02',
+  './reference-theme.js?v=20261212-launch-final-02',
+  './assets/christmas-hero.webp?v=20261212-launch-final-02'
 ];
 
 self.addEventListener('install', event => {
