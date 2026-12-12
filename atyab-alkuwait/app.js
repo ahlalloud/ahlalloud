@@ -223,9 +223,10 @@
     const detailButton = createElement('button', 'product-detail-button', 'التفاصيل');
     detailButton.type = 'button';
     detailButton.addEventListener('click', () => openProductDialog(product.id));
-    const addButton = createElement('button', 'product-add-button', 'أضف للسلة');
+    const priceMissing = product.price_kwd === null || product.price_kwd === undefined || product.price_kwd === '';
+    const addButton = createElement('button', 'product-add-button', priceMissing ? 'استفسر عن السعر' : 'أضف للسلة');
     addButton.type = 'button';
-    addButton.innerHTML = 'أضف للسلة <span aria-hidden="true">＋</span>';
+    addButton.innerHTML = priceMissing ? 'استفسر عن السعر <span aria-hidden="true">↗</span>' : 'أضف للسلة <span aria-hidden="true">＋</span>';
     addButton.addEventListener('click', () => addToCart(product.id));
     actions.append(detailButton, addButton);
 
@@ -452,7 +453,8 @@
       details.append(createElement('p', 'dialog-description', text(product.description).replace(/[_]+/g, ' ')));
     }
 
-    const button = createElement('button', 'button button-primary dialog-add', 'أضف للسلة');
+    const needsPrice = product.price_kwd === null || product.price_kwd === undefined || product.price_kwd === '';
+    const button = createElement('button', 'button button-primary dialog-add', needsPrice ? 'استفسر عن السعر' : 'أضف للسلة');
     button.type = 'button';
     button.addEventListener('click', () => {
       closeProductDialog();
