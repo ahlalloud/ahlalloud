@@ -571,3 +571,295 @@ body.admin-page{min-height:100vh;background:radial-gradient(circle at 15% 0%,#e7
   .dialog-photo{padding:7px!important}
   .dialog-photo img{border-width:6px!important}
 }
+
+
+/* AHL AL-OUD — Christmas 2026 seasonal palette */
+:root{
+  --forest:#174237;
+  --forest-deep:#102d27;
+  --forest-soft:#2f6250;
+  --sage:#e6ded2;
+  --sage-dark:#c7b9aa;
+  --paper:#f8f2eb;
+  --paper-deep:#efe4dc;
+  --white:#fffdf9;
+  --ink:#30262a;
+  --muted:#786f70;
+  --muted-light:#c9bbb5;
+  --line:#e6d8d1;
+  --line-dark:#654952;
+  --copper:#a84b52;
+  --copper-light:#d58d87;
+  --gold:#c6a56d;
+  --holiday-red:#8b2f42;
+  --holiday-deep:#612338;
+  --holiday-pine:#174237;
+  --holiday-gold:#e0c18a;
+}
+.announcement{
+  background:linear-gradient(92deg,#5b2032 0%,#174237 48%,#6c2638 100%);
+  border-top-color:rgba(232,204,155,.5);
+  border-bottom-color:rgba(232,204,155,.72);
+}
+.announcement-star{color:#f0d49e}
+.hero-section{
+  background:radial-gradient(ellipse at 12% 14%,rgba(139,47,66,.075),transparent 32%),var(--paper)
+}
+.countdown-panel{
+  border:1px solid rgba(198,165,109,.62);
+  background:linear-gradient(115deg,#fffdf8 0%,#f4eae1 100%);
+  box-shadow:0 14px 30px rgba(86,37,51,.08)
+}
+.christmas-countdown-panel{position:relative;overflow:hidden}
+.christmas-countdown-panel:after{
+  content:"✦  ❄  ✧";
+  position:absolute;
+  left:13px;
+  top:8px;
+  color:rgba(139,47,66,.27);
+  font:600 17px/1 var(--font-latin);
+  letter-spacing:7px;
+  pointer-events:none
+}
+.christmas-panel-offer{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin:7px 0 5px
+}
+.christmas-panel-offer>strong{
+  color:var(--holiday-red);
+  font:700 clamp(42px,7vw,58px)/.95 var(--font-latin);
+  letter-spacing:-2px
+}
+.christmas-panel-offer>strong small{font-size:.48em}
+.christmas-panel-offer>span{
+  padding-inline-start:13px;
+  border-inline-start:1px solid rgba(139,47,66,.35);
+  color:var(--forest-deep);
+  font:700 14px/1.5 var(--font-display)
+}
+.promo-feature-inner{
+  background:
+    radial-gradient(ellipse at 80% 45%,rgba(222,191,137,.22),transparent 33%),
+    linear-gradient(118deg,#5c2033 0%,#174237 56%,#102d27 100%);
+  border-color:rgba(215,184,127,.68)
+}
+.promo-feature-media.christmas-art{
+  isolation:isolate;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  padding:28px 18px;
+  overflow:hidden;
+  text-align:center;
+  border:1px solid rgba(231,202,153,.72);
+  background:
+    radial-gradient(circle at 50% 40%,rgba(205,164,99,.23),transparent 35%),
+    radial-gradient(circle at 15% 12%,rgba(255,255,255,.12),transparent 28%),
+    linear-gradient(145deg,#163e32 0%,#0f2c25 47%,#5c2034 100%);
+  box-shadow:inset 0 0 0 7px rgba(228,198,150,.08),0 20px 38px rgba(4,17,11,.28);
+  animation:none
+}
+.christmas-art:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:12px;
+  border:1px solid rgba(231,202,153,.36);
+  border-radius:12px
+}
+.christmas-art:after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:-40px;
+  background:
+    radial-gradient(circle at 16% 20%,rgba(255,255,255,.8) 0 1px,transparent 2px),
+    radial-gradient(circle at 78% 16%,rgba(255,255,255,.65) 0 1px,transparent 2px),
+    radial-gradient(circle at 30% 72%,rgba(255,255,255,.58) 0 1px,transparent 2px),
+    radial-gradient(circle at 86% 79%,rgba(255,255,255,.7) 0 1px,transparent 2px);
+  background-size:94px 88px,130px 110px,112px 100px,145px 130px;
+  opacity:.7;
+  pointer-events:none
+}
+.christmas-art-kicker{
+  color:#f1d9ad;
+  font:600 11px/1.5 var(--font-latin);
+  letter-spacing:4px
+}
+.christmas-art-brand{
+  color:#fff7e9;
+  font:600 clamp(23px,3vw,37px)/1.2 var(--font-latin);
+  letter-spacing:5px;
+  text-shadow:0 5px 20px rgba(0,0,0,.3)
+}
+.christmas-art-ar{
+  color:#eddcc5;
+  font:500 13px/1.8 var(--font-ar)
+}
+.christmas-art-sale{
+  display:flex;
+  align-items:flex-start;
+  gap:1px;
+  margin:8px 0 2px;
+  padding:5px 21px 7px;
+  border:1px solid rgba(241,215,168,.8);
+  border-radius:999px;
+  background:linear-gradient(135deg,#9a384a,#6c2638);
+  color:#fff5e3;
+  font:700 clamp(38px,6vw,58px)/.95 var(--font-latin);
+  box-shadow:0 10px 24px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.22)
+}
+.christmas-art-sale small{font-size:.45em;margin-top:3px}
+.christmas-art-foot{
+  color:rgba(248,231,205,.76);
+  font:500 8px/1.5 var(--font-latin);
+  letter-spacing:2px
+}
+.christmas-art-snow{
+  position:absolute;
+  color:rgba(255,246,226,.82);
+  text-shadow:0 0 12px rgba(255,255,255,.5);
+  pointer-events:none
+}
+.snow-one{top:19%;right:13%;font-size:24px}
+.snow-two{top:25%;left:14%;font-size:25px}
+.snow-three{bottom:17%;right:15%;font-size:18px}
+.christmas-bauble{
+  position:absolute;
+  top:12%;
+  width:17px;
+  height:17px;
+  border-radius:50%;
+  box-shadow:inset -4px -4px 6px rgba(0,0,0,.23),0 4px 9px rgba(0,0,0,.2)
+}
+.christmas-bauble:before{
+  content:"";
+  position:absolute;
+  width:5px;
+  height:6px;
+  left:6px;
+  top:-5px;
+  border:1px solid #e2c78d;
+  border-bottom:0;
+  border-radius:3px 3px 0 0
+}
+.bauble-red{right:27%;background:radial-gradient(circle at 30% 27%,#e7a1a0,#9a3042 65%)}
+.bauble-gold{left:27%;top:17%;background:radial-gradient(circle at 30% 27%,#fff0c9,#b98d4d 68%)}
+.sale-badge{
+  background:linear-gradient(135deg,#a63e4c,#76283b)!important;
+  color:#fff8ee!important;
+  border:1px solid rgba(198,165,109,.55)
+}
+.old-price{color:#85797a}
+.sale-price{color:var(--holiday-red)!important}
+.product-card{border-color:rgba(198,165,109,.34)}
+.product-card:hover{border-color:rgba(139,47,66,.42)}
+.cart-original-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  color:var(--muted);
+  font-size:12px
+}
+.cart-original-row strong{
+  color:#897d7c;
+  text-decoration:line-through;
+  font-size:12px;
+  font-weight:500
+}
+.cart-final-total{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding-top:8px;
+  border-top:1px solid var(--line);
+  color:var(--ink);
+  font-weight:700
+}
+.cart-final-total strong{color:var(--holiday-red);font-size:19px}
+.cart-discount-row{color:var(--holiday-red)}
+.image-pending{
+  opacity:.58;
+  filter:blur(2px);
+  transition:opacity .22s ease,filter .22s ease;
+  background:#f0e9e1
+}
+.product-photo,.cart-photo,.dialog-photo{background:linear-gradient(145deg,#f7f1e9,#eee4dd)}
+.product-photo img,.cart-photo img,.dialog-photo img{transition:opacity .22s ease,filter .22s ease}
+@media(max-width:760px){
+  .christmas-art{min-height:230px;padding:22px 12px}
+  .christmas-art-brand{font-size:27px}
+  .christmas-art-sale{font-size:46px}
+  .christmas-art-kicker{letter-spacing:3px}
+  .christmas-art-foot{font-size:7px}
+  .cart-final-total strong{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .image-pending,.product-photo img,.cart-photo img,.dialog-photo img{transition:none!important}
+}
+
+
+/* FINAL CHRISTMAS RED OVERRIDE */
+:root{
+ --forest:#8f172d;
+ --forest-deep:#4b101e;
+ --forest-soft:#b83a4b;
+ --paper:#fff7f4;
+ --paper-deep:#f6e5e3;
+ --holiday-pine:#76192c;
+ --holiday-red:#c51f3a;
+ --holiday-deep:#641326;
+ --copper:#b72e45;
+ --copper-light:#e59a9f;
+ --line:#edd4d5;
+ --line-dark:#7b3342;
+}
+body{background:#fff9f7;color:#321d22}
+.announcement{
+ background:linear-gradient(92deg,#5a1023 0%,#a71f38 52%,#5a1023 100%);
+ border-color:#d9b27c
+}
+.hero-section{
+ background:
+ radial-gradient(ellipse at 12% 14%,rgba(181,32,58,.13),transparent 32%),
+ linear-gradient(135deg,#fff9f7,#f7e8e6)
+}
+.site-header{background:rgba(255,249,247,.96)}
+.promo-feature-inner{
+ background:
+ radial-gradient(ellipse at 80% 45%,rgba(237,190,154,.22),transparent 33%),
+ linear-gradient(118deg,#4b101e 0%,#9e1d35 56%,#5b1126 100%);
+ border-color:rgba(226,188,139,.8)
+}
+.promo-feature-media.christmas-art{
+ background:
+ radial-gradient(circle at 50% 40%,rgba(240,194,147,.24),transparent 35%),
+ linear-gradient(145deg,#9c2039 0%,#671529 48%,#3d0d1a 100%);
+ border-color:#dfbd8b
+}
+.christmas-art-sale,.sale-badge{
+ background:linear-gradient(135deg,#d62b46,#8e142c)!important;
+ border-color:#e5c28d
+}
+.sale-price,.cart-final-total strong,.cart-discount-row{color:#b51e39!important}
+.product-card{border-color:rgba(181,32,58,.2)}
+.product-card:hover{border-color:rgba(181,32,58,.62)}
+.countdown-panel{
+ background:linear-gradient(115deg,#fff9f6,#f5e2e1);
+ border-color:rgba(181,32,58,.3)
+}
+.christmas-countdown-panel:after{color:rgba(181,32,58,.32)}
+.filter-chip[aria-pressed="true"],.category-chip[aria-pressed="true"]{
+ background:#8f172d;border-color:#8f172d;color:#fff8f5
+}
+.button-primary,.checkout-button{
+ background:linear-gradient(135deg,#b9233d,#761329);
+ border-color:#a51b34
+}
+.cart-drawer,.product-dialog{border-color:#e6c6c7}

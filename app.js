@@ -4,8 +4,7 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const config = window.AHL_CONFIG || {};
-  const PROMO_START = new Date('2026-11-13T00:00:00+03:00').getTime();
-  const PROMO_END = new Date('2026-11-16T00:00:00+03:00').getTime();
+  const PROMO_DISCOUNT_RATE = 0.5;
   const state = {
     db: null,
     products: [],
@@ -13,6 +12,8 @@
     filter: 'all',
     search: '',
     promoPhase: '',
+    storageImageTransformsAvailable: false,
+    storageImageTransformChecked: false,
     lastFocusedElement: null
   };
 
@@ -30,17 +31,15 @@
     .replace(/\s+مل/g, ' مل')
     .trim();
 
-  const promoPhase = (now = Date.now()) => {
-    if (now < PROMO_START) return 'upcoming';
-    if (now < PROMO_END) return 'active';
-    return 'ended';
-  };
+  // Christmas offer: active across the storefront until changed by the store owner.
+  const promoPhase = () => 'active';
+  const discountedPrice = price => Math.round(Number(price) * (1 - PROMO_DISCOUNT_RATE) * 100) / 100;
 
   const unitPrice = product => {
     if (product?.price_jod === null || product?.price_jod === undefined || product?.price_jod === '') return null;
     const base = Number(product.price_jod);
     if (!Number.isFinite(base) || base < 0) return null;
-    return promoPhase() === 'active' ? Math.round(base * 50) / 100 : base;
+    return promoPhase() === 'active' ? discountedPrice(base) : base;
   };
 
   function categoryFor(product) {
@@ -78,67 +77,30 @@
     const changed = state.promoPhase !== phase;
     state.promoPhase = phase;
 
-    let headline = '';
-    let subline = '';
-    let kicker = '';
-    let title = '';
-    let target = null;
-    let foot = 'من الجمعة 13 نوفمبر حتى نهاية الأحد 15 نوفمبر';
+    const headline = '🎄 موسم الكريسماس من أهل العود — خصم 50% على جميع الأصناف';
+    const subline = 'خصم موسم الأعياد مطبّق تلقائيًا على كل المنتجات المنشورة';
 
-    if (phase === 'upcoming') {
-      headline = 'بكرا الجمعة — خصم 50% على جميع الأصناف';
-      subline = '13 نوفمبر إلى 15 نوفمبر · ثلاثة أيام فقط';
-      kicker = 'استعدّوا للعرض';
-      title = 'باقي على انطلاق الخصم';
-      target = PROMO_START;
-    } else if (phase === 'active') {
-      headline = 'خصم 50% على جميع الأصناف — العرض متاح الآن';
-      subline = 'الجمعة 13 نوفمبر — الأحد 15 نوفمبر';
-      kicker = 'العرض متاح الآن';
-      title = 'ينتهي الخصم بعد';
-      target = PROMO_END;
-      foot = 'الجمعة 13 نوفمبر — حتى نهاية الأحد 15 نوفمبر';
-    } else {
-      headline = 'شكرًا لثقتكم بأهل العود — ترقبوا عروضنا القادمة';
-      subline = 'العطر ذاكرة لا تغيب';
-      kicker = 'أهل العود';
-      title = 'انتهى عرض الـ 50%';
-      foot = 'نلتقي بكم في عروض قادمة';
-    }
-
+    setText('#countdownKicker', 'CHRISTMAS EDITION · 2026');
+    setText('#countdownTitle', 'خصم الكريسماس متاح الآن');
+    setText('#countdownFoot', '50% خصم على جميع المنتجات المنشورة.');
     $$('.announcement-message').forEach(element => { element.textContent = headline; });
     $$('.announcement-submessage').forEach(element => { element.textContent = subline; });
-    setText('#countdownKicker', kicker);
-    setText('#countdownTitle', title);
-    setText('#countdownFoot', foot);
+
     const promoFeature = $('#saleFeature');
-    if (promoFeature) promoFeature.hidden = phase === 'ended';
-    setText('#promoFeatureKicker', phase === 'upcoming' ? 'عرض الجمعة المنتظر' : phase === 'active' ? 'العرض بدأ الآن' : 'أهل العود');
-    setText('#promoFeatureTitle', phase === 'upcoming' ? 'غدًا يبدأ الخصم الأكبر' : phase === 'active' ? 'الخصم الأكبر متاح الآن' : 'شكرًا لثقتكم');
-    setText('#promoFeatureNote', phase === 'upcoming' ? 'الجمعة 13 نوفمبر — الأحد 15 نوفمبر · ثلاثة أيام فقط' : phase === 'active' ? 'الخصم مستمر حتى نهاية الأحد 15 نوفمبر' : 'نلتقي بكم في عروض قادمة');
-    setText('#promoFeatureStatus', phase === 'upcoming' ? 'يبدأ غدًا' : phase === 'active' ? 'متاح الآن' : 'انتهى العرض');
+    if (promoFeature) promoFeature.hidden = false;
+    setText('#promoFeatureKicker', 'CHRISTMAS EDITION · 2026');
+    setText('#promoFeatureTitle', 'هدايا الموسم بخصم 50%');
+    setText('#promoFeatureNote', 'خصم الكريسماس ساري على جميع المنتجات المنشورة.');
+    setText('#promoFeatureStatus', 'الخصم متاح الآن');
 
     const grid = $('.countdown-grid');
-    if (grid) grid.hidden = phase === 'ended';
-
-    if (target) {
-      const remaining = Math.max(0, target - Date.now());
-      const days = Math.floor(remaining / 86400000);
-      const hours = Math.floor((remaining % 86400000) / 3600000);
-      const minutes = Math.floor((remaining % 3600000) / 60000);
-      const seconds = Math.floor((remaining % 60000) / 1000);
-      setText('#countDays', String(days).padStart(2, '0'));
-      setText('#countHours', String(hours).padStart(2, '0'));
-      setText('#countMinutes', String(minutes).padStart(2, '0'));
-      setText('#countSeconds', String(seconds).padStart(2, '0'));
-    }
+    if (grid) grid.hidden = true;
 
     if (changed) {
       if (state.products.length || $('#products')?.getAttribute('aria-busy') !== 'true') renderProducts();
       renderCart();
     }
   }
-
   function renderCategoryFilters() {
     const root = $('#categoryFilters');
     if (!root) return;
@@ -174,9 +136,9 @@
 
     if (promoPhase() === 'active' || promoPhase() === 'upcoming') {
       const old = createElement('s', 'old-price', money(price));
-      const futurePrice = Math.round(price * 50) / 100;
+      const futurePrice = discountedPrice(price);
       const current = createElement('strong', 'sale-price', money(futurePrice));
-      const badge = createElement('span', 'sale-badge', promoPhase() === 'active' ? 'خصم 50%' : 'يبدأ غدًا');
+      const badge = createElement('span', 'sale-badge', 'خصم 50%');
       container.classList.add(compact ? 'price-line-compact' : 'price-line-sale');
       container.append(old, current, badge);
     } else {
@@ -191,18 +153,91 @@
     container.append(fallback);
   }
 
+  function transformedStorageImageUrl(source, width, height) {
+    try {
+      const url = new URL(source);
+      const objectPath = '/storage/v1/object/public/';
+      if (!url.pathname.includes(objectPath)) return source;
+      url.pathname = url.pathname.replace(objectPath, '/storage/v1/render/image/public/');
+      url.searchParams.set('width', String(width));
+      url.searchParams.set('height', String(height));
+      url.searchParams.set('resize', 'contain');
+      url.searchParams.set('quality', '78');
+      return url.toString();
+    } catch {
+      return source;
+    }
+  }
+
+  function probeStorageImageTransforms(products) {
+    if (state.storageImageTransformChecked) return;
+    state.storageImageTransformChecked = true;
+    const sample = products.find(product =>
+      typeof product.image_url === 'string' &&
+      product.image_url.includes('/storage/v1/object/public/')
+    );
+    if (!sample) return;
+
+    const probe = new Image();
+    let settled = false;
+    const finish = available => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeoutId);
+      state.storageImageTransformsAvailable = available;
+      if (available) {
+        renderProducts();
+        renderCart();
+      }
+    };
+    const timeoutId = window.setTimeout(() => finish(false), 2800);
+    probe.onload = () => finish(true);
+    probe.onerror = () => finish(false);
+    probe.src = transformedStorageImageUrl(sample.image_url, 320, 400);
+  }
+
   function productImage(product, className, eager = false) {
     const frame = createElement('div', className);
     if (product.image_url) {
       const image = createElement('img');
-      image.src = product.image_url;
+      const originalUrl = product.image_url;
+      const dimensions = className === 'cart-photo'
+        ? { width: 180, height: 220 }
+        : className === 'dialog-photo'
+          ? { width: 960, height: 1200 }
+          : { width: 640, height: 800 };
+      const imageUrl = state.storageImageTransformsAvailable
+        ? transformedStorageImageUrl(originalUrl, dimensions.width, dimensions.height)
+        : originalUrl;
+
       image.alt = text(product.name_ar) || 'منتج أهل العود';
       image.loading = eager ? 'eager' : 'lazy';
       image.decoding = 'async';
+      image.fetchPriority = eager ? 'high' : 'low';
+      image.width = dimensions.width;
+      image.height = dimensions.height;
+      image.sizes = className === 'cart-photo'
+        ? '88px'
+        : className === 'dialog-photo'
+          ? '(max-width: 760px) 92vw, 48vw'
+          : '(max-width: 760px) 46vw, (max-width: 1100px) 30vw, 240px';
+      image.referrerPolicy = 'no-referrer';
+      image.classList.add('image-pending');
+
+      image.addEventListener('load', () => image.classList.remove('image-pending'), { once: true });
       image.addEventListener('error', () => {
+        if (imageUrl !== originalUrl) {
+          image.src = originalUrl;
+          image.onerror = () => {
+            image.remove();
+            imageFallback(frame, text(product.name_ar));
+          };
+          return;
+        }
         image.remove();
         imageFallback(frame, text(product.name_ar));
       }, { once: true });
+      image.src = imageUrl;
       frame.append(image);
     } else {
       imageFallback(frame, text(product.name_ar));
@@ -384,15 +419,16 @@
     const before = items.reduce((sum, item) => sum + (Number(item.product.price_jod) || 0) * item.qty, 0);
     const total = items.reduce((sum, item) => sum + (unitPrice(item.product) || 0) * item.qty, 0);
     const savings = Math.max(0, before - total);
+    setText('#cartBeforeDiscount', money(before));
+    const originalRow = $('#cartOriginalRow');
+    if (originalRow) originalRow.hidden = !items.length;
     setText('#cartSubtotal', money(total));
     const discountRow = $('#cartDiscountRow');
     if (discountRow) {
       discountRow.hidden = promoPhase() !== 'active' || !items.length;
       setText('#cartSavings', '−' + money(savings));
     }
-    setText('#cartDeliveryNote', promoPhase() === 'upcoming'
-      ? 'السعر الحالي محفوظ؛ خصم 50% يُفعّل تلقائيًا الجمعة 13 نوفمبر.'
-      : 'رسوم التوصيل تُحدد من المتجر.');
+    setText('#cartDeliveryNote', 'خصم الكريسماس 50% مطبّق تلقائيًا على المنتجات. رسوم التوصيل تُحدد من المتجر.');
   }
 
   function addToCart(id) {
@@ -510,6 +546,7 @@
     const active = promoPhase() === 'active';
     const lines = [
       'السلام عليكم، أريد تأكيد طلبي من أهل العود.',
+      '🎄 عرض الكريسماس — خصم 50% شامل جميع المنتجات.',
       '',
       'الاسم: ' + name,
       'رقم الهاتف: ' + phone,
@@ -571,6 +608,7 @@
       renderCategoryFilters();
       renderProducts();
       renderCart();
+      probeStorageImageTransforms(state.products);
 
       if (!state.products.length) {
         root.append(createElement('div', 'empty-state', 'لا توجد منتجات منشورة حاليًا.'));
@@ -659,7 +697,6 @@
     initDialog();
     $('#retryProducts')?.addEventListener('click', loadProducts);
     updatePromotion();
-    window.setInterval(updatePromotion, 1000);
     renderCart();
     loadProducts();
   }
