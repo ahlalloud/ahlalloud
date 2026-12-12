@@ -1,7 +1,7 @@
 -- أطياب الكويت: جداول مستقلة عن منتجات وطلبات أهل العود
 create table if not exists public.atyab_kw_products (
   id uuid primary key default gen_random_uuid(), name_ar text not null,
-  description_short text, description text, price_jod numeric(10,2) check(price_jod is null or price_jod>=0),
+  description_short text, description text, price_kwd numeric(10,2) check(price_kwd is null or price_kwd>=0),
   size text, category text, image_url text, original_image_url text, image_mode text not null default 'original',
   status text not null default 'draft' check(status in ('draft','published')),
   sort_order integer not null default 0, created_at timestamptz not null default now(),
