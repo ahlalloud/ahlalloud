@@ -151,7 +151,7 @@
     container.append(fallback);
   }
 
-  function productImage(product, className, eager = false) {
+  function productImage(product, className) {
     const frame = createElement('div', className);
     const originalUrl = text(product.image_url).trim();
     if (!originalUrl) {
@@ -163,9 +163,9 @@
     const isDetail = className === 'dialog-photo';
     const image = createElement('img');
     image.alt = text(product.name_ar) || 'منتج أهل العود';
-    image.loading = eager ? 'eager' : 'lazy';
+    image.loading = 'lazy';
     image.decoding = 'async';
-    image.fetchPriority = eager ? 'high' : 'low';
+    image.fetchPriority = 'low';
     image.width = isCart ? 180 : 480;
     image.height = isCart ? 220 : 600;
     image.sizes = isCart ? '88px' : isDetail ? '(max-width: 760px) 92vw, 48vw' : '(max-width: 760px) 46vw, (max-width: 1100px) 30vw, 240px';
@@ -202,10 +202,10 @@
     });
   }
 
-  function renderProductCard(product, eager = false) {
+  function renderProductCard(product) {
     const card = createElement('article', 'product-card');
     const category = createElement('span', 'product-category', categoryFor(product));
-    const photo = productImage(product, 'product-photo', eager);
+    const photo = productImage(product, 'product-photo');
     const name = createElement('h3', 'product-name', text(product.name_ar) || 'منتج أهل العود');
     const description = createElement('p', 'product-description', shortDescription(product));
     const size = cleanSize(product.size);
@@ -264,7 +264,7 @@
       return;
     }
 
-    visible.forEach((product, index) => root.append(renderProductCard(product, index < 3)));
+    visible.forEach(product => root.append(renderProductCard(product)));
   }
 
   function setSearchValue(value) {
