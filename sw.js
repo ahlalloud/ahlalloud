@@ -41,8 +41,8 @@ self.addEventListener('fetch', event => {
 
   const isDocument = request.mode === 'navigate' ||
     url.pathname.endsWith('.html') || url.pathname.endsWith('/');
-  const isScriptOrStyle = /\\.(js|css)$/i.test(url.pathname);
-  const isLocalImage = /\\.(png|jpe?g|webp|svg)$/i.test(url.pathname);
+  const isScriptOrStyle = /\.(js|css)$/i.test(url.pathname);
+  const isLocalImage = /\.(png|jpe?g|webp|svg)$/i.test(url.pathname);
 
   if (isDocument || isScriptOrStyle) {
     event.respondWith((async () => {
