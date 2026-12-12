@@ -151,44 +151,33 @@
     container.append(fallback);
   }
 
-  function productImage(product, className) {
+  function productImage(product, className, eager = false) {
     const frame = createElement('div', className);
     const originalUrl = text(product.image_url).trim();
     if (!originalUrl) {
       imageFallback(frame, text(product.name_ar));
       return frame;
     }
-
     const isCart = className === 'cart-photo';
     const isDetail = className === 'dialog-photo';
     const image = createElement('img');
     image.alt = text(product.name_ar) || 'منتج أهل العود';
-    image.loading = 'lazy';
+    image.loading = eager || isDetail ? 'eager' : 'lazy';
     image.decoding = 'async';
-    image.fetchPriority = 'low';
+    image.fetchPriority = eager || isDetail ? 'high' : 'low';
     image.width = isCart ? 180 : 480;
     image.height = isCart ? 220 : 600;
     image.sizes = isCart ? '88px' : isDetail ? '(max-width: 760px) 92vw, 48vw' : '(max-width: 760px) 46vw, (max-width: 1100px) 30vw, 240px';
-    image.classList.add('image-pending');
-
-    // Register handlers before setting src. Safari can complete cached images very quickly.
-    image.addEventListener('load', () => {
-      image.classList.remove('image-pending');
-    }, { once: true });
+    image.addEventListener('load', () => image.classList.remove('image-pending'), { once: true });
     image.addEventListener('error', () => {
       image.classList.remove('image-pending');
       image.remove();
       imageFallback(frame, text(product.name_ar));
     }, { once: true });
-
-    // Use the public Supabase URL directly. The previous third-party transformer
-    // caused failed image requests and forced large original-image fallbacks.
+    image.classList.add('image-pending');
     image.src = originalUrl;
     frame.append(image);
-
-    if (image.complete && image.naturalWidth > 0) {
-      image.classList.remove('image-pending');
-    }
+    if (image.complete && image.naturalWidth > 0) image.classList.remove('image-pending');
     return frame;
   }
   function initHeroImage() {
@@ -202,10 +191,10 @@
     });
   }
 
-  function renderProductCard(product) {
+  function renderProductCard(product, eager = false) {
     const card = createElement('article', 'product-card');
     const category = createElement('span', 'product-category', categoryFor(product));
-    const photo = productImage(product, 'product-photo');
+    const photo = productImage(product, 'product-photo', eager);
     const name = createElement('h3', 'product-name', text(product.name_ar) || 'منتج أهل العود');
     const description = createElement('p', 'product-description', shortDescription(product));
     const size = cleanSize(product.size);
@@ -264,7 +253,7 @@
       return;
     }
 
-    visible.forEach(product => root.append(renderProductCard(product)));
+    visible.forEach((product, index) => root.append(renderProductCard(product, index < 3)));
   }
 
   function setSearchValue(value) {
@@ -539,41 +528,66 @@
     const errorBox = $('#productsError');
     if (!root) return;
     if (errorBox) errorBox.hidden = true;
-    root.setAttribute('aria-busy', 'true');
-
-    try {
-      if (!config.supabaseUrl || !config.supabaseAnonKey) {
-        throw new Error('Store configuration is incomplete.');
-      }
-      if (!window.supabase) throw new Error('Supabase client did not load.');
-
-      state.db = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey, {
-        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
-      });
-
-      const { data, error } = await state.db
-        .from('products')
-        .select('id,name_ar,description_short,description,price_jod,size,category,image_url,status,sort_order,created_at')
-        .eq('status', 'published')
-        .order('sort_order', { ascending: true })
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      state.products = Array.isArray(data) ? data : [];
+    const cacheKey = 'ahl-oud-products-cache-v1';
+    const applyCatalog = products => {
+      state.products = Array.isArray(products) ? products : [];
       state.cart = state.cart.filter(item => state.products.some(product => String(product.id) === String(item.id)));
       persistCart();
       renderCategoryFilters();
       renderProducts();
       renderCart();
-
-      if (!state.products.length) {
-        root.append(createElement('div', 'empty-state', 'لا توجد منتجات منشورة حاليًا.'));
-      }
-    } catch (error) {
-      console.error('AHL storefront load failed:', error);
+      if (!state.products.length) root.append(createElement('div', 'empty-state', 'لا توجد منتجات منشورة حاليًا.'));
       root.setAttribute('aria-busy', 'false');
-      root.replaceChildren();
-      if (errorBox) errorBox.hidden = false;
+    };
+    let cachedProducts = [];
+    try {
+      const cached = JSON.parse(localStorage.getItem(cacheKey) || '[]');
+      if (Array.isArray(cached)) cachedProducts = cached;
+    } catch (error) {
+      console.warn('AHL product cache could not be read:', error);
+    }
+    if (cachedProducts.length) applyCatalog(cachedProducts);
+    else root.setAttribute('aria-busy', 'true');
+    try {
+      if (!config.supabaseUrl || !config.supabaseAnonKey) throw new Error('Store configuration is incomplete.');
+      const endpoint = config.supabaseUrl.replace(/\/+$/, '') + '/rest/v1/products';
+      const params = new URLSearchParams();
+      params.set('select', 'id,name_ar,description_short,description,price_jod,size,category,image_url,status,sort_order,created_at');
+      params.set('status', 'eq.published');
+      params.set('order', 'sort_order.asc,created_at.desc');
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 10000);
+      let response;
+      try {
+        response = await fetch(endpoint + '?' + params.toString(), {
+          method: 'GET',
+          headers: {
+            apikey: config.supabaseAnonKey,
+            Authorization: 'Bearer ' + config.supabaseAnonKey,
+            Accept: 'application/json'
+          },
+          signal: controller.signal,
+          cache: 'no-store'
+        });
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
+      if (!response.ok) throw new Error('Product request failed: HTTP ' + response.status);
+      const data = await response.json();
+      const products = Array.isArray(data) ? data : [];
+      try {
+        localStorage.setItem(cacheKey, JSON.stringify(products));
+      } catch (error) {
+        console.warn('AHL product cache could not be saved:', error);
+      }
+      applyCatalog(products);
+    } catch (error) {
+      console.error('AHL storefront refresh failed:', error);
+      if (!cachedProducts.length) {
+        root.setAttribute('aria-busy', 'false');
+        root.replaceChildren();
+        if (errorBox) errorBox.hidden = false;
+      }
     }
   }
 
