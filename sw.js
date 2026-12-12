@@ -1,15 +1,15 @@
-const CACHE_NAME = 'ahl-al-oud-v11-instant-catalog-20261212';
+const CACHE_NAME = 'ahl-al-oud-v12-fix-supabase-key-20261212';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=20261212-instant-catalog',
-  './app.js?v=20261212-instant-catalog',
+  './styles.css?v=20261212-fix-supabase-key',
+  './app.js?v=20261212-fix-supabase-key',
   './config.js',
   './manifest.webmanifest?v=20261212-christmas-red',
   './assets/icon.svg?v=20261212-christmas-red',
-  './reference-theme.css?v=20261212-instant-catalog',
-  './reference-theme.js?v=20261212-instant-catalog',
-  './assets/christmas-hero.webp?v=20261212-sharp'
+  './reference-theme.css?v=20261212-fix-supabase-key',
+  './reference-theme.js?v=20261212-fix-supabase-key',
+  './assets/christmas-hero.webp?v=20261212-hero-final'
 ];
 
 self.addEventListener('install', event => {
