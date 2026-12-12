@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ahl-al-oud-v7-christmas-red-20261212';
+const CACHE_NAME = 'ahl-al-oud-v8-reference-20261212';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -6,7 +6,10 @@ const CORE_ASSETS = [
   './app.js?v=20261212-christmas-red-images',
   './config.js',
   './manifest.webmanifest?v=20261212-christmas-red',
-  './assets/icon.svg?v=20261212-christmas-red'
+  './assets/icon.svg?v=20261212-christmas-red',
+  './reference-theme.css?v=20261212-ref',
+  './reference-theme.js?v=20261212-ref',
+  './assets/christmas-hero.webp?v=20261212-ref'
 ];
 
 self.addEventListener('install', event => {
