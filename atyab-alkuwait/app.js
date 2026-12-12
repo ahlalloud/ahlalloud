@@ -19,8 +19,8 @@
   const money = value => new Intl.NumberFormat('ar-KW', {
     style: 'currency',
     currency: 'KWD',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
+    minimumFractionDigits: 3,
+    maximumFractionDigits: 3
   }).format(Number(value) || 0);
 
   const text = value => String(value ?? '');
@@ -397,7 +397,7 @@
     const product = state.products.find(item => String(item.id) === String(id));
     if (!product) return;
     if (product.price_kwd === null || product.price_kwd === undefined || product.price_kwd === '' || !Number.isFinite(Number(product.price_kwd))) {
-      const number = text(config.whatsappNumber).replace(/\\D/g, '');
+      const number = text(config.whatsappNumber).replace(/\D/g, '');
       if (number) window.open('https://wa.me/' + number + '?text=' + encodeURIComponent('السلام عليكم، أود الاستفسار عن سعر عطر ' + text(product.name_ar) + ' من أطياب الكويت.'), '_blank', 'noopener,noreferrer');
       else alert('السعر عند الطلب. تواصل مع المتجر لتأكيد السعر.');
       return;
@@ -513,7 +513,7 @@
       '',
       'الاسم: ' + name,
       'رقم الهاتف: ' + phone,
-      'طريقة الاستلام: ' + (method === 'pickup' ? 'استلام من الفرع' : 'توصيل'),
+      'طريقة الاستلام: ' + (method === 'pickup' ? 'استلام من المتجر' : 'توصيل'),
       ...(method === 'delivery' ? ['العنوان: ' + address] : []),
       '',
       'تفاصيل الطلب:',
