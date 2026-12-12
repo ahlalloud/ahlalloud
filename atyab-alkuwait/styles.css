@@ -774,3 +774,35 @@ body.atyab-site .topline{height:34px;background:#34251a;color:#e7d9c2;overflow:h
   .atyab-footer .footer-bottom{flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){.atyab-site .product-card{animation:none!important}}
+
+/* Final Atyab override: discard the previous store's photo mats and ornaments */
+.atyab-hero:before,.atyab-hero:after{display:none!important}
+.atyab-site .product-photo{
+  padding:9px!important;
+  border:1px solid #e7ddcf!important;
+  border-radius:2px!important;
+  background:linear-gradient(145deg,#f9f4eb,#eee4d5)!important;
+  box-shadow:none!important;
+}
+.atyab-site .product-photo:after{display:none!important}
+.atyab-site .product-photo img{
+  width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+  padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
+  object-fit:contain!important;mix-blend-mode:multiply!important;box-shadow:none!important;
+}
+.atyab-site .cart-photo{
+  padding:5px!important;border:1px solid #e3d7c5!important;border-radius:2px!important;
+  background:#f4eadb!important;box-shadow:none!important;
+}
+.atyab-site .cart-photo img{
+  padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
+  object-fit:contain!important;mix-blend-mode:multiply!important;box-shadow:none!important;
+}
+.atyab-site .dialog-photo{
+  padding:10px!important;border:1px solid #e3d7c5!important;border-radius:2px!important;
+  background:#f2e7d7!important;box-shadow:none!important;
+}
+.atyab-site .dialog-photo img{
+  padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
+  object-fit:contain!important;mix-blend-mode:multiply!important;box-shadow:none!important;
+}
