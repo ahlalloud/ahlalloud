@@ -1,12 +1,12 @@
-const CACHE_NAME = 'atyab-alkuwait-v4-20261212-v1';
+const CACHE_NAME = 'atyab-alkuwait-v5-20261212-wood-ivory';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=20261212-v1',
-  './app.js?v=20261212-v1',
+  './styles.css?v=20261212-wood-ivory',
+  './app.js?v=20261212-wood-ivory',
   './config.js',
   './manifest.webmanifest',
-  '../assets/icon.svg'
+  './assets/logo.webp'
 ];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting()));
