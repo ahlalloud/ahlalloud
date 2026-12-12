@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#193c34">
+  <title>إدارة أطياب الكويت | ATYAB AL KUWAIT</title><link rel="icon" href="../assets/icon.svg?v=20261112-refresh" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa+Ink:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261112-refresh">
+<style>
+.theme-settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
+.admin-page input[type=color]{height:46px;min-height:46px;padding:4px;cursor:pointer}
+</style></head>
+<body class="admin-page">
+  <div class="admin-shell">
+    <header class="admin-topbar">
+      <a class="brand" href="index.html"><span class="brand-seal"><span>أ</span></span><span class="brand-wordmark"><strong>إدارة أطياب الكويت</strong><small>PRIVATE ADMIN</small></span></a>
+      <div><a class="btn alt" href="index.html">زيارة المتجر ↗</a><button id="logout" class="btn alt hide" type="button">تسجيل الخروج</button></div>
+    </header>
+    <div id="notice" class="notice" role="status" aria-live="polite">التحقق من الإعدادات…</div>
+    <section id="login" class="panel hide">
+      <p class="eyebrow"><span></span> دخول آمن</p><h2>مرحبًا بعودتك</h2><p class="muted">سجّل الدخول لإدارة منتجات أطياب الكويت.</p>
+      <form id="loginForm"><div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn" type="submit">دخول إلى لوحة التحكم</button><button id="resetPassword" type="button" class="btn alt">استعادة كلمة المرور</button></form>
+    </section>
+    <section id="dash" class="hide">
+      <div class="panel"><p class="eyebrow"><span></span> كتالوج المنتجات</p><h2>إضافة منتج أو تعديل بياناته</h2>
+        <form id="form">
+          <input id="id" type="hidden">
+          <div class="field"><label for="name">اسم المنتج</label><input id="name" maxlength="160" required></div>
+          <div class="field"><label for="short">وصف مختصر</label><textarea id="short"></textarea></div>
+          <div class="field"><label for="desc">الوصف التفصيلي</label><textarea id="desc"></textarea></div>
+          <div class="field"><label for="price">السعر بالدينار الأردني (اختياري)</label><input id="price" type="number" min="0" step=".01"></div>
+          <div class="field"><label for="size">الحجم (اختياري)</label><input id="size"></div>
+          <div class="field"><label for="category">التصنيف (اختياري)</label><input id="category"></div>
+          <div class="field"><label for="image">صورة المنتج</label><input id="image" type="file" accept="image/png,image/jpeg,image/webp"><p class="muted">ارفع صورة JPG أو PNG أو WebP، بحجم لا يتجاوز 8MB.</p>
+            <div class="field"><label for="imageMode">طريقة عرض الصورة</label><select id="imageMode"><option value="original">الصورة الأصلية دون تعديل</option><option value="white">خلفية بيضاء</option><option value="luxury">خلفية فاخرة</option><option value="remove" disabled>إزالة الخلفية — غير متاحة حاليًا</option></select><p class="muted" id="imageModeHelp">يمكن وضع خلفية بيضاء أو فاخرة خلف الصور الشفافة. الخلفية المدمجة داخل JPG/PNG تبقى كما هي.</p></div>
+            <img id="preview" class="hide admin-preview" alt="معاينة صورة المنتج"><button id="removeImage" class="btn alt hide" type="button">إزالة الصورة</button>
+          </div>
+          <div class="field"><label for="status">حالة المنتج</label><select id="status"><option value="draft">مسودة — مخفي عن الزوار</option><option value="published">منشور</option></select></div>
+          <div class="admin-form-actions"><button class="btn" type="submit">حفظ المنتج</button><button id="clear" class="btn alt" type="button">مسح النموذج</button></div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <p class="eyebrow"><span></span> إعدادات المتجر</p><h2>الواتساب وألوان الموقع</h2>
+        <form id="storeSettingsForm">
+          <div class="field"><label for="settingsWhatsapp">رقم واتساب المتجر مع رمز الدولة</label><input id="settingsWhatsapp" type="tel" inputmode="tel" placeholder="مثال: 965xxxxxxxx" maxlength="20"><p class="muted">اكتب الرقم مع رمز الدولة، بدون علامة + أو مسافات. هذا الرقم يستقبل الطلبات.</p></div>
+          <div class="theme-settings-grid">
+            <div class="field"><label for="themeForest">اللون الرئيسي</label><input id="themeForest" type="color" value="#193c34"></div>
+            <div class="field"><label for="themeForestDeep">اللون الداكن</label><input id="themeForestDeep" type="color" value="#102c26"></div>
+            <div class="field"><label for="themeForestSoft">اللون الثانوي</label><input id="themeForestSoft" type="color" value="#315b4e"></div>
+            <div class="field"><label for="themePaper">خلفية الموقع</label><input id="themePaper" type="color" value="#f5f1e8"></div>
+            <div class="field"><label for="themeCopper">اللون المميز</label><input id="themeCopper" type="color" value="#b77e58"></div>
+            <div class="field"><label for="themeCopperLight">اللون المميز الفاتح</label><input id="themeCopperLight" type="color" value="#d6ad86"></div>
+            <div class="field"><label for="themeInk">لون النص</label><input id="themeInk" type="color" value="#26372f"></div>
+            <div class="field"><label for="themeSage">لون مساعد</label><input id="themeSage" type="color" value="#dbe3d5"></div>
+          </div>
+          <button class="btn" type="submit">حفظ إعدادات الموقع</button>
+        </form>
+      </div>
+      <div class="panel"><p class="eyebrow"><span></span> الكتالوج الحالي</p><h2>المنتجات</h2><div id="list" aria-live="polite"></div></div>
+    </section>
+  </div>
+  <script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="admin.js?v=20261112-refresh"></script>
+</body></html>
