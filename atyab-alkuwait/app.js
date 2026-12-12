@@ -16,9 +16,9 @@
     lastFocusedElement: null
   };
 
-  const money = value => new Intl.NumberFormat('ar-JO', {
+  const money = value => new Intl.NumberFormat('ar-KW', {
     style: 'currency',
-    currency: 'JOD',
+    currency: 'KWD',
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   }).format(Number(value) || 0);
@@ -30,15 +30,13 @@
     .replace(/\s+مل/g, ' مل')
     .trim();
 
-  const promoPhase = (now = Date.now()) => {
-    if (now < PROMO_START) return 'upcoming';
-    if (now < PROMO_END) return 'active';
+  const promoPhase = () => {
     return 'ended';
   };
 
   const unitPrice = product => {
-    if (product?.price_jod === null || product?.price_jod === undefined || product?.price_jod === '') return null;
-    const base = Number(product.price_jod);
+    if (product?.price_kwd === null || product?.price_kwd === undefined || product?.price_kwd === '') return null;
+    const base = Number(product.price_kwd);
     if (!Number.isFinite(base) || base < 0) return null;
     return promoPhase() === 'active' ? Math.round(base * 50) / 100 : base;
   };
@@ -144,12 +142,12 @@
     if (!root) return;
     root.replaceChildren();
 
-    const order = ['رجالي', 'نسائي', 'للجنسين', 'مسك', 'بخور', 'مباخر', 'بوكسات وهدايا', 'منتجات مميزة'];
+    const order = ['نسائي', 'رجالي', 'للجنسين', 'عطور', 'مسك', 'بخور', 'مباخر', 'هدايا', 'منتجات مميزة'];
     const found = new Set(state.products.map(categoryFor));
     const categories = order.filter(category => found.has(category));
     [...found].filter(category => !order.includes(category)).sort().forEach(category => categories.push(category));
 
-    const filters = [{ value: 'all', label: 'كل المنتجات' }, ...categories.map(value => ({ value, label: value }))];
+    const filters = [{ value: 'all', label: 'كل العطور' }, ...categories.map(value => ({ value, label: value }))];
     filters.forEach(filter => {
       const button = createElement('button', 'filter-chip', filter.label);
       button.type = 'button';
@@ -166,7 +164,7 @@
   }
 
   function appendPrice(container, product, compact = false) {
-    const price = product.price_jod === null || product.price_jod === undefined || product.price_jod === '' ? NaN : Number(product.price_jod);
+    const price = product.price_kwd === null || product.price_kwd === undefined || product.price_kwd === '' ? NaN : Number(product.price_kwd);
     if (!Number.isFinite(price)) {
       container.append(createElement('span', 'price-unavailable', 'السعر عند الطلب'));
       return;
@@ -258,7 +256,7 @@
       const empty = createElement('div', 'empty-state');
       empty.append(createElement('strong', '', 'ما لقينا منتجات مطابقة'));
       empty.append(createElement('p', '', 'جرّب كلمة بحث ثانية أو اختر تصنيفًا مختلفًا.'));
-      const reset = createElement('button', 'button button-outline', 'عرض كل المنتجات');
+      const reset = createElement('button', 'button button-outline', 'عرض كل العطور');
       reset.type = 'button';
       reset.addEventListener('click', () => {
         state.filter = 'all';
@@ -289,15 +287,15 @@
 
   function persistCart() {
     try {
-      localStorage.setItem('atyab-alkuwait-cart-v1', JSON.stringify(state.cart));
+      localStorage.setItem('atyab-alkuwait-cart-v2', JSON.stringify(state.cart));
     } catch (error) {
-      console.warn('AHL cart storage unavailable:', error);
+      console.warn('Atyab cart storage unavailable:', error);
     }
   }
 
   function loadCart() {
     try {
-      const raw = JSON.parse(localStorage.getItem('atyab-alkuwait-cart-v1') || '[]');
+      const raw = JSON.parse(localStorage.getItem('atyab-alkuwait-cart-v2') || '[]');
       if (Array.isArray(raw)) {
         state.cart = raw.filter(item =>
           item && typeof item.id === 'string' && Number.isInteger(item.qty) && item.qty > 0
@@ -338,7 +336,7 @@
     updateCartCount();
 
     if (!items.length) {
-      root.append(createElement('p', 'cart-empty', 'سلتك فارغة حاليًا. أضف عطرًا من المجموعة لتبدأ.'));
+      root.append(createElement('p', 'cart-empty', 'سلتك فارغة حاليًا. أضف العطر الذي أعجبك إلى السلة.'));
     }
 
     items.forEach(item => {
@@ -352,7 +350,7 @@
         price.textContent = 'السعر عند الطلب';
       } else if (promoPhase() === 'active') {
         price.append(
-          createElement('s', 'old-price', money(item.product.price_jod)),
+          createElement('s', 'old-price', money(item.product.price_kwd)),
           createElement('strong', 'sale-price', money(current))
         );
       } else {
@@ -381,7 +379,7 @@
       root.append(row);
     });
 
-    const before = items.reduce((sum, item) => sum + (Number(item.product.price_jod) || 0) * item.qty, 0);
+    const before = items.reduce((sum, item) => sum + (Number(item.product.price_kwd) || 0) * item.qty, 0);
     const total = items.reduce((sum, item) => sum + (unitPrice(item.product) || 0) * item.qty, 0);
     const savings = Math.max(0, before - total);
     setText('#cartSubtotal', money(total));
@@ -398,8 +396,10 @@
   function addToCart(id) {
     const product = state.products.find(item => String(item.id) === String(id));
     if (!product) return;
-    if (product.price_jod === null || product.price_jod === undefined || product.price_jod === '' || !Number.isFinite(Number(product.price_jod))) {
-      alert('سعر هذا المنتج غير محدد حاليًا. تواصل معنا لتأكيد السعر.');
+    if (product.price_kwd === null || product.price_kwd === undefined || product.price_kwd === '' || !Number.isFinite(Number(product.price_kwd))) {
+      const number = text(config.whatsappNumber).replace(/\\D/g, '');
+      if (number) window.open('https://wa.me/' + number + '?text=' + encodeURIComponent('السلام عليكم، أود الاستفسار عن سعر عطر ' + text(product.name_ar) + ' من أطياب الكويت.'), '_blank', 'noopener,noreferrer');
+      else alert('السعر عند الطلب. تواصل مع المتجر لتأكيد السعر.');
       return;
     }
     const existing = state.cart.find(item => String(item.id) === String(id));
@@ -498,18 +498,18 @@
       return;
     }
 
-    const invalidItem = items.some(item => item.product.price_jod === null || item.product.price_jod === undefined || item.product.price_jod === '' || !Number.isFinite(Number(item.product.price_jod)));
+    const invalidItem = items.some(item => item.product.price_kwd === null || item.product.price_kwd === undefined || item.product.price_kwd === '' || !Number.isFinite(Number(item.product.price_kwd)));
     if (invalidItem) {
       alert('يوجد منتج بلا سعر محدد. تواصل معنا لتأكيد السعر قبل إرسال الطلب.');
       return;
     }
 
-    const before = items.reduce((sum, item) => sum + Number(item.product.price_jod) * item.qty, 0);
+    const before = items.reduce((sum, item) => sum + Number(item.product.price_kwd) * item.qty, 0);
     const total = items.reduce((sum, item) => sum + (unitPrice(item.product) || 0) * item.qty, 0);
     const discount = Math.max(0, before - total);
     const active = promoPhase() === 'active';
     const lines = [
-      'السلام عليكم، أريد تأكيد طلبي من أطياب الكويت.',
+      'السلام عليكم، أرغب بتأكيد طلبي من أطياب الكويت.',
       '',
       'الاسم: ' + name,
       'رقم الهاتف: ' + phone,
@@ -519,14 +519,14 @@
       'تفاصيل الطلب:',
       ...items.map(item => {
         const current = (unitPrice(item.product) || 0) * item.qty;
-        const original = Number(item.product.price_jod) * item.qty;
+        const original = Number(item.product.price_kwd) * item.qty;
         return '• ' + text(item.product.name_ar) + ' × ' + item.qty + ' — ' + money(current) +
           (active ? ' (قبل الخصم: ' + money(original) + ')' : '');
       }),
       '',
       ...(active ? ['المجموع قبل الخصم: ' + money(before), 'خصم 50%: −' + money(discount)] : []),
       'المجموع النهائي للمنتجات: ' + money(total),
-      ...(method === 'delivery' ? ['رسوم التوصيل: تُحدد من المتجر'] : ['الاستلام من الفرع']),
+      ...(method === 'delivery' ? ['رسوم التوصيل: تُحدد من المتجر'] : ['الاستلام من المتجر']),
       '',
       'يرجى تأكيد الطلب والتفاصيل. شكرًا لكم.'
     ];
@@ -588,7 +588,7 @@
 
       const { data, error } = await state.db
         .from('atyab_kw_products')
-        .select('id,name_ar,description_short,description,price_jod,size,category,image_url,status,sort_order,created_at')
+        .select('id,name_ar,description_short,description,price_kwd,size,category,image_url,status,sort_order,created_at')
         .eq('status', 'published')
         .order('sort_order', { ascending: true })
         .order('created_at', { ascending: false });
@@ -605,7 +605,7 @@
         root.append(createElement('div', 'empty-state', 'لا توجد منتجات منشورة حاليًا.'));
       }
     } catch (error) {
-      console.error('AHL storefront load failed:', error);
+      console.error('Atyab storefront load failed:', error);
       root.setAttribute('aria-busy', 'false');
       root.replaceChildren();
       if (errorBox) errorBox.hidden = false;
