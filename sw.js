@@ -1,9 +1,9 @@
-const CACHE_NAME = 'ahl-al-oud-v5-christmas-20261212';
+const CACHE_NAME = 'ahl-al-oud-v6-christmas-red-20261212';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=20261212-christmas-performance',
-  './app.js?v=20261212-christmas-performance',
+  './styles.css?v=20261212-christmas-red-images',
+  './app.js?v=20261212-christmas-red-images',
   './config.js',
   './manifest.webmanifest',
   './assets/icon.svg?v=20261212-christmas'
