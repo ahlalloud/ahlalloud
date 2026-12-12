@@ -863,3 +863,87 @@ body{background:#fff9f7;color:#321d22}
  border-color:#a51b34
 }
 .cart-drawer,.product-dialog{border-color:#e6c6c7}
+
+
+/* Consistent image scale: cards small, product detail large, cart thumbnail. */
+.product-photo{
+  width:100%;
+  aspect-ratio:4/5!important;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  background:#fff!important;
+  border:1px solid #ecd9d9!important;
+  border-radius:16px!important;
+  padding:7px!important;
+}
+.product-photo img{
+  display:block;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain!important;
+  object-position:center!important;
+  background:#fff!important;
+  border:4px solid #fff!important;
+  border-radius:11px!important;
+  padding:2%!important;
+}
+.cart-photo{
+  flex:0 0 76px;
+  width:76px!important;
+  height:94px!important;
+  aspect-ratio:4/5!important;
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+  border:1px solid #ecd9d9!important;
+  border-radius:11px!important;
+  padding:3px!important;
+  background:#fff!important;
+}
+.cart-photo img{
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+  background:#fff!important;
+  border:2px solid #fff!important;
+  padding:1%!important;
+}
+.dialog-photo{
+  width:100%;
+  aspect-ratio:4/5!important;
+  max-height:620px!important;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  border:1px solid #ecd9d9!important;
+  border-radius:18px!important;
+  padding:9px!important;
+  background:#fff!important;
+}
+.dialog-photo img{
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  background:#fff!important;
+  border:5px solid #fff!important;
+  border-radius:13px!important;
+  padding:2%!important;
+}
+.image-pending{
+  opacity:.45;
+  filter:blur(2px);
+  background:#f7eeee;
+  transition:opacity .18s ease,filter .18s ease;
+}
+.sale-badge{background:#b51e39!important;color:#fff!important}
+.sale-price{color:#b51e39!important}
+.cart-final-total strong{color:#b51e39!important}
+@media(max-width:760px){
+  .product-photo{aspect-ratio:4/5!important;padding:5px!important}
+  .cart-photo{flex-basis:66px;width:66px!important;height:82px!important}
+  .dialog-photo{max-height:68vh!important}
+}
