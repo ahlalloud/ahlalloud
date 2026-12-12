@@ -14,7 +14,7 @@ $('storeSettingsForm').onsubmit=async e=>{
     paper:$('themePaper').value,copper:$('themeCopper').value,copperLight:$('themeCopperLight').value,
     ink:$('themeInk').value,sage:$('themeSage').value
   };
-  const whatsapp_number=$('settingsWhatsapp').value.replace(/\\D/g,'');
+  const whatsapp_number=$('settingsWhatsapp').value.replace(/\D/g,'');
   const {error}=await db.from('atyab_kw_settings').upsert({id:'main',whatsapp_number,theme_json,updated_at:new Date().toISOString()},{onConflict:'id'});
   if(error)return say(error.message);
   say('تم حفظ إعدادات أطياب الكويت.');
