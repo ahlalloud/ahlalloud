@@ -253,7 +253,7 @@
       return;
     }
 
-    visible.forEach(product => root.append(renderProductCard(product, false)));
+    visible.forEach((product, index) => root.append(renderProductCard(product, index < 4)));
   }
 
   function setSearchValue(value) {
@@ -520,7 +520,7 @@
       return;
     }
     const url = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(lines.join('\n'));
-    window.open(url, '_blank', 'noopener,noreferrer');
+    window.location.assign(url);
   }
 
   async function loadProducts() {
