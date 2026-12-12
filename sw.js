@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ahl-al-oud-v14-hero-webp-20261212';
+const CACHE_NAME = 'ahl-al-oud-v16-hero-webp-20261212';
 const CORE_ASSETS = [
   './',
   './index.html',
