@@ -9,7 +9,7 @@ const CORE_ASSETS = [
   './assets/icon.svg?v=20261212-christmas-red',
   './reference-theme.css?v=20261212-fix-supabase-key',
   './reference-theme.js?v=20261212-fix-supabase-key',
-  './assets/christmas-hero.webp?v=20261212-hero-final'
+  './assets/christmas-hero.svg?v=20261212-final'
 ];
 
 self.addEventListener('install', event => {

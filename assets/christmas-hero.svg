@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="510" viewBox="0 0 1200 510" role="img" aria-labelledby="title desc">
+<title id="title">عرض الكريسماس من أهل العود — خصم 50%</title>
+<desc id="desc">مشهد احتفالي أحمر وذهبي مع سانتا، هدايا وزجاجات عطور أهل العود.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4b0710"/><stop offset=".48" stop-color="#95131d"/><stop offset="1" stop-color="#540912"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#ecb86e" stop-opacity=".25"/><stop offset="1" stop-color="#edb86e" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff2cf"/><stop offset=".5" stop-color="#e5bb75"/><stop offset="1" stop-color="#a56a36"/></linearGradient>
+ <linearGradient id="bottle" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#37080d"/><stop offset=".45" stop-color="#a6272e"/><stop offset="1" stop-color="#420910"/></linearGradient>
+ <linearGradient id="blackBottle" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#101115"/><stop offset=".5" stop-color="#434044"/><stop offset="1" stop-color="#111116"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="7"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <pattern id="snow" width="90" height="90" patternUnits="userSpaceOnUse"><circle cx="12" cy="18" r="2" fill="#fff" opacity=".55"/><circle cx="66" cy="40" r="1.5" fill="#fff" opacity=".5"/><circle cx="35" cy="76" r="2.5" fill="#fff" opacity=".4"/></pattern>
+</defs>
+<rect width="1200" height="510" fill="url(#bg)"/>
+<circle cx="570" cy="250" r="430" fill="url(#glow)"/>
+<rect width="1200" height="510" fill="url(#snow)" opacity=".7"/>
+<path d="M0 0H1200V36Q1090 8 1000 44T790 42T590 27T380 44T175 26T0 48Z" fill="#fff7ee" opacity=".96"/>
+<path d="M0 42Q170 21 310 45T580 36T850 43T1200 22" fill="none" stroke="#e7d4c7" stroke-width="8"/>
+<g fill="#fff" opacity=".85">
+ <path d="M345 108l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>
+ <path d="M733 77l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+ <path d="M1098 105l5 12 12 5-12 5-5 12-5-12-12-5 12-5z"/>
+</g>
+<g filter="url(#shadow)">
+ <path d="M12 510Q17 373 68 340Q125 295 240 327Q310 350 326 510Z" fill="#8d101b" stroke="#edcfbd" stroke-width="5"/>
+ <path d="M86 330Q54 279 68 206Q79 122 159 105Q235 93 268 161Q292 212 276 298Q266 354 214 375Q129 390 86 330Z" fill="#f4c8a9" stroke="#dba987" stroke-width="5"/>
+ <path d="M65 222Q25 167 85 120Q109 31 188 31Q261 36 291 125Q310 157 290 204Q264 154 238 144Q184 190 101 180Z" fill="#94121e" stroke="#c53c42" stroke-width="5"/>
+ <path d="M78 198Q162 184 258 146Q265 166 286 207Q214 230 81 229Q61 217 78 198Z" fill="#fff4e9"/>
+ <circle cx="285" cy="116" r="25" fill="#fff4e9"/>
+ <path d="M93 277Q100 226 150 220Q201 210 225 246Q253 278 234 331Q215 385 165 390Q116 390 95 348Q77 315 93 277Z" fill="#fffaf5"/>
+ <path d="M103 294Q137 314 173 298Q214 281 240 302Q227 369 169 385Q119 379 103 339Z" fill="#f0e3d8"/>
+ <path d="M124 244Q139 226 163 240M201 236Q222 224 239 245" fill="none" stroke="#5a322a" stroke-width="8" stroke-linecap="round"/>
+ <ellipse cx="153" cy="255" rx="7" ry="9" fill="#32211e"/><ellipse cx="220" cy="251" rx="7" ry="9" fill="#32211e"/>
+ <path d="M158 286Q185 299 212 281" fill="none" stroke="#8f3d38" stroke-width="6" stroke-linecap="round"/>
+ <path d="M137 268Q183 255 238 268" fill="none" stroke="#503a32" stroke-width="5"/>
+ <circle cx="157" cy="263" r="32" fill="none" stroke="#5c4940" stroke-width="6"/><circle cx="222" cy="261" r="31" fill="none" stroke="#5c4940" stroke-width="6"/><path d="M188 260h4" stroke="#5c4940" stroke-width="6"/>
+ <path d="M38 430Q93 389 128 407L175 453Q181 482 154 491L83 468Z" fill="#fffaf5"/>
+ <path d="M264 425Q302 402 331 422L345 466Q326 495 286 485L248 460Z" fill="#fffaf5"/>
+ <path d="M32 501Q120 474 174 490T330 491" stroke="#fff4eb" stroke-width="22" fill="none" stroke-linecap="round"/>
+</g>
+<g text-anchor="middle" direction="rtl" font-family="Tahoma,Arial,sans-serif">
+ <text x="625" y="93" fill="#fff0d2" font-size="27" font-weight="700">أهل العود</text>
+ <text x="625" y="119" fill="#f1d6ad" font-size="12" letter-spacing="4" direction="ltr">AHL AL-OUD</text>
+ <path d="M535 139h180" stroke="#ddb77d" opacity=".8"/>
+ <text x="625" y="207" fill="#fffaf5" font-size="56" font-weight="700">عروض الكريسماس</text>
+ <path d="M435 236Q625 215 815 236L803 282Q626 302 447 282Z" fill="#b5232d" stroke="#e9bb87" stroke-width="3"/>
+ <text x="625" y="270" fill="#fff6e8" font-size="29" font-weight="700">خصم يصل إلى</text>
+ <text x="625" y="418" fill="url(#gold)" font-size="142" font-weight="700" letter-spacing="-4" stroke="#64101a" stroke-width="2" paint-order="stroke">50%</text>
+</g>
+<g filter="url(#shadow)" transform="translate(890 225)">
+ <rect x="33" y="0" width="62" height="32" rx="8" fill="url(#gold)"/>
+ <rect x="17" y="29" width="94" height="210" rx="18" fill="url(#bottle)" stroke="#d5a65e" stroke-width="5"/>
+ <rect x="30" y="47" width="68" height="166" rx="9" fill="none" stroke="#d4ae70" opacity=".5" stroke-width="2"/>
+ <text x="64" y="117" text-anchor="middle" fill="#f5d9a8" font-size="18" font-family="Tahoma,Arial">أهل العود</text>
+ <path d="M64 133l8 8-8 8-8-8z" fill="#dfb878"/>
+</g>
+<g filter="url(#shadow)" transform="translate(1037 255)">
+ <rect x="27" y="0" width="72" height="30" rx="8" fill="url(#gold)"/>
+ <rect x="10" y="28" width="106" height="187" rx="18" fill="url(#blackBottle)" stroke="#d7b171" stroke-width="5"/>
+ <rect x="23" y="46" width="80" height="152" rx="9" fill="none" stroke="#d0ab72" opacity=".65" stroke-width="2"/>
+ <text x="63" y="116" text-anchor="middle" fill="#f1d5a4" font-size="17" font-family="Tahoma,Arial">أهل العود</text>
+</g>
+<g transform="translate(785 365)" filter="url(#shadow)">
+ <rect x="0" y="42" width="77" height="74" rx="5" fill="#9f1c27" stroke="#dbb275" stroke-width="4"/>
+ <rect x="31" y="42" width="14" height="74" fill="#e4c18a"/><rect x="0" y="70" width="77" height="12" fill="#e4c18a"/>
+ <path d="M39 42C-2 30 1 1 23 4Q40 7 39 35Q44 2 62 4Q84 5 70 26Q60 39 39 42Z" fill="#e6c18a"/>
+</g>
+<g stroke="#fff7ef" stroke-width="4" stroke-linecap="round" opacity=".8">
+ <path d="M820 50v34m-16-17h32m-27-11 22 22m0-22-22 22"/>
+ <path d="M1088 344v30m-14-15h28m-24-10 20 20m0-20-20 20"/>
+</g>
+<path d="M0 477Q120 440 230 474T460 481T700 469T940 475T1200 462V510H0Z" fill="#fffaf2"/>
+<path d="M0 490Q110 465 242 492T500 489T760 494T1034 486T1200 491" fill="none" stroke="#eadcd2" stroke-width="5"/>
+</svg>
