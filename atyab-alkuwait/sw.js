@@ -1,9 +1,9 @@
-const CACHE_NAME = 'atyab-alkuwait-v5-20261212-wood-ivory';
+const CACHE_NAME = 'atyab-alkuwait-v6-20261212-wood-ivory-final-final';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=20261212-wood-ivory',
-  './app.js?v=20261212-wood-ivory',
+  './styles.css?v=20261212-wood-ivory-final',
+  './app.js?v=20261212-wood-ivory-final',
   './config.js',
   './manifest.webmanifest',
   './assets/logo.webp'
