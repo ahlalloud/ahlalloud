@@ -563,7 +563,6 @@
           method: 'GET',
           headers: {
             apikey: config.supabaseAnonKey,
-            Authorization: 'Bearer ' + config.supabaseAnonKey,
             Accept: 'application/json'
           },
           signal: controller.signal,
