@@ -5,7 +5,7 @@
   "dir":"rtl",
   "start_url":"./",
   "display":"standalone",
-  "background_color":"#f5f1e8",
-  "theme_color":"#193c34",
+  "background_color": "#fff7f5",
+  "theme_color": "#981f34",
   "icons":[{"src":"assets/icon.svg?v=20261112-refresh","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }
