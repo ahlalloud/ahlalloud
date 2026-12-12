@@ -803,3 +803,63 @@ body.admin-page{min-height:100vh;background:radial-gradient(circle at 15% 0%,#e7
 @media(prefers-reduced-motion:reduce){
   .image-pending,.product-photo img,.cart-photo img,.dialog-photo img{transition:none!important}
 }
+
+
+/* FINAL CHRISTMAS RED OVERRIDE */
+:root{
+ --forest:#8f172d;
+ --forest-deep:#4b101e;
+ --forest-soft:#b83a4b;
+ --paper:#fff7f4;
+ --paper-deep:#f6e5e3;
+ --holiday-pine:#76192c;
+ --holiday-red:#c51f3a;
+ --holiday-deep:#641326;
+ --copper:#b72e45;
+ --copper-light:#e59a9f;
+ --line:#edd4d5;
+ --line-dark:#7b3342;
+}
+body{background:#fff9f7;color:#321d22}
+.announcement{
+ background:linear-gradient(92deg,#5a1023 0%,#a71f38 52%,#5a1023 100%);
+ border-color:#d9b27c
+}
+.hero-section{
+ background:
+ radial-gradient(ellipse at 12% 14%,rgba(181,32,58,.13),transparent 32%),
+ linear-gradient(135deg,#fff9f7,#f7e8e6)
+}
+.site-header{background:rgba(255,249,247,.96)}
+.promo-feature-inner{
+ background:
+ radial-gradient(ellipse at 80% 45%,rgba(237,190,154,.22),transparent 33%),
+ linear-gradient(118deg,#4b101e 0%,#9e1d35 56%,#5b1126 100%);
+ border-color:rgba(226,188,139,.8)
+}
+.promo-feature-media.christmas-art{
+ background:
+ radial-gradient(circle at 50% 40%,rgba(240,194,147,.24),transparent 35%),
+ linear-gradient(145deg,#9c2039 0%,#671529 48%,#3d0d1a 100%);
+ border-color:#dfbd8b
+}
+.christmas-art-sale,.sale-badge{
+ background:linear-gradient(135deg,#d62b46,#8e142c)!important;
+ border-color:#e5c28d
+}
+.sale-price,.cart-final-total strong,.cart-discount-row{color:#b51e39!important}
+.product-card{border-color:rgba(181,32,58,.2)}
+.product-card:hover{border-color:rgba(181,32,58,.62)}
+.countdown-panel{
+ background:linear-gradient(115deg,#fff9f6,#f5e2e1);
+ border-color:rgba(181,32,58,.3)
+}
+.christmas-countdown-panel:after{color:rgba(181,32,58,.32)}
+.filter-chip[aria-pressed="true"],.category-chip[aria-pressed="true"]{
+ background:#8f172d;border-color:#8f172d;color:#fff8f5
+}
+.button-primary,.checkout-button{
+ background:linear-gradient(135deg,#b9233d,#761329);
+ border-color:#a51b34
+}
+.cart-drawer,.product-dialog{border-color:#e6c6c7}
