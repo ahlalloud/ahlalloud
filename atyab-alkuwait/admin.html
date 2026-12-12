@@ -1,18 +1,36 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#193c34">
-  <title>إدارة أطياب الكويت | ATYAB AL KUWAIT</title><link rel="icon" href="../assets/icon.svg?v=20261112-refresh" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa+Ink:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261112-refresh">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#3d2b1d">
+  <title>إدارة متجر أطياب الكويت | ATYAB AL KUWAIT</title><link rel="icon" href="assets/logo.webp" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;600;700;800&family=Alexandria:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261212-wood-ivory">
 <style>
 .theme-settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
 .admin-page input[type=color]{height:46px;min-height:46px;padding:4px;cursor:pointer}
+</style><style>
+.admin-page{background:#f6f0e6!important;font-family:'Tajawal',sans-serif!important;color:#372a1f!important}
+.admin-shell{max-width:1080px!important;padding:22px 18px 48px!important}
+.admin-topbar,.admin-page .panel{border:1px solid #ddcfbb!important;border-radius:5px!important;background:#fffaf2!important;box-shadow:0 14px 32px rgba(60,42,26,.07)!important}
+.admin-topbar{padding:16px 19px!important}
+.admin-page .notice{border:1px solid #ddcfbb!important;background:#eee4d4!important;color:#62472e!important}
+.admin-page .panel{padding:25px!important}
+.admin-page .panel h2{font-family:'Alexandria',sans-serif!important;color:#3d2b1d!important;font-size:21px!important}
+.admin-page .eyebrow{color:#a17d4c!important;font-family:'Alexandria',sans-serif!important}
+.admin-page input,.admin-page textarea,.admin-page select{border:1px solid #d7c6ae!important;border-radius:3px!important;background:#fffdf8!important;color:#372a1f!important;font-family:'Tajawal',sans-serif!important}
+.admin-page input:focus,.admin-page textarea:focus,.admin-page select:focus{border-color:#b18b54!important;box-shadow:0 0 0 3px rgba(177,139,84,.12)!important}
+.admin-page .btn{border-radius:3px!important;border-color:#4c3421!important;background:#4c3421!important;color:#fff8ed!important;font-family:'Tajawal',sans-serif!important}
+.admin-page .btn.alt{border-color:#cbb898!important;background:transparent!important;color:#684d31!important}
+.admin-page .btn.danger{background:#915b4a!important;border-color:#915b4a!important}
+.admin-page .brand-logo{width:58px;height:58px;border-radius:8px;object-fit:cover}
+.admin-page .brand-wordmark strong{font-family:'Alexandria',sans-serif!important;color:#3d2b1d!important}
+.admin-page .brand-wordmark small{font-family:'Alexandria',sans-serif!important;color:#a17d4c!important;letter-spacing:1.4px}
+@media(max-width:600px){.admin-page .panel{padding:16px!important}.admin-topbar{align-items:center}.admin-page .brand-logo{width:43px;height:43px}}
 </style></head>
 <body class="admin-page">
   <div class="admin-shell">
     <header class="admin-topbar">
-      <a class="brand" href="index.html"><span class="brand-seal"><span>أ</span></span><span class="brand-wordmark"><strong>إدارة أطياب الكويت</strong><small>PRIVATE ADMIN</small></span></a>
+      <a class="brand" href="index.html"><img class="brand-logo" src="assets/logo.webp" alt=""><span class="brand-wordmark"><strong>إدارة أطياب الكويت</strong><small>PRIVATE ADMIN</small></span></a>
       <div><a class="btn alt" href="index.html">زيارة المتجر ↗</a><button id="logout" class="btn alt hide" type="button">تسجيل الخروج</button></div>
     </header>
     <div id="notice" class="notice" role="status" aria-live="polite">التحقق من الإعدادات…</div>
@@ -27,7 +45,7 @@
           <div class="field"><label for="name">اسم المنتج</label><input id="name" maxlength="160" required></div>
           <div class="field"><label for="short">وصف مختصر</label><textarea id="short"></textarea></div>
           <div class="field"><label for="desc">الوصف التفصيلي</label><textarea id="desc"></textarea></div>
-          <div class="field"><label for="price">السعر بالدينار الأردني (اختياري)</label><input id="price" type="number" min="0" step=".01"></div>
+          <div class="field"><label for="price">السعر بالدينار الكويتي (اختياري)</label><input id="price" type="number" min="0" step=".001"></div>
           <div class="field"><label for="size">الحجم (اختياري)</label><input id="size"></div>
           <div class="field"><label for="category">التصنيف (اختياري)</label><input id="category"></div>
           <div class="field"><label for="image">صورة المنتج</label><input id="image" type="file" accept="image/png,image/jpeg,image/webp"><p class="muted">ارفع صورة JPG أو PNG أو WebP، بحجم لا يتجاوز 8MB.</p>
@@ -44,14 +62,14 @@
         <form id="storeSettingsForm">
           <div class="field"><label for="settingsWhatsapp">رقم واتساب المتجر مع رمز الدولة</label><input id="settingsWhatsapp" type="tel" inputmode="tel" placeholder="مثال: 965xxxxxxxx" maxlength="20"><p class="muted">اكتب الرقم مع رمز الدولة، بدون علامة + أو مسافات. هذا الرقم يستقبل الطلبات.</p></div>
           <div class="theme-settings-grid">
-            <div class="field"><label for="themeForest">اللون الرئيسي</label><input id="themeForest" type="color" value="#193c34"></div>
-            <div class="field"><label for="themeForestDeep">اللون الداكن</label><input id="themeForestDeep" type="color" value="#102c26"></div>
-            <div class="field"><label for="themeForestSoft">اللون الثانوي</label><input id="themeForestSoft" type="color" value="#315b4e"></div>
-            <div class="field"><label for="themePaper">خلفية الموقع</label><input id="themePaper" type="color" value="#f5f1e8"></div>
-            <div class="field"><label for="themeCopper">اللون المميز</label><input id="themeCopper" type="color" value="#b77e58"></div>
-            <div class="field"><label for="themeCopperLight">اللون المميز الفاتح</label><input id="themeCopperLight" type="color" value="#d6ad86"></div>
-            <div class="field"><label for="themeInk">لون النص</label><input id="themeInk" type="color" value="#26372f"></div>
-            <div class="field"><label for="themeSage">لون مساعد</label><input id="themeSage" type="color" value="#dbe3d5"></div>
+            <div class="field"><label for="themeForest">اللون الرئيسي</label><input id="themeForest" type="color" value="#523a27"></div>
+            <div class="field"><label for="themeForestDeep">اللون الداكن</label><input id="themeForestDeep" type="color" value="#2f2117"></div>
+            <div class="field"><label for="themeForestSoft">اللون الثانوي</label><input id="themeForestSoft" type="color" value="#795b3d"></div>
+            <div class="field"><label for="themePaper">خلفية الموقع</label><input id="themePaper" type="color" value="#f6f0e6"></div>
+            <div class="field"><label for="themeCopper">اللون المميز</label><input id="themeCopper" type="color" value="#b18b54"></div>
+            <div class="field"><label for="themeCopperLight">اللون المميز الفاتح</label><input id="themeCopperLight" type="color" value="#d8bd8b"></div>
+            <div class="field"><label for="themeInk">لون النص</label><input id="themeInk" type="color" value="#372a1f"></div>
+            <div class="field"><label for="themeSage">لون مساعد</label><input id="themeSage" type="color" value="#e7dccb"></div>
           </div>
           <button class="btn" type="submit">حفظ إعدادات الموقع</button>
         </form>
