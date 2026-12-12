@@ -4,7 +4,7 @@ const CORE_ASSETS = [
   './index.html',
   './styles.css?v=20261212-launch-final-01',
   './app.js?v=20261212-launch-final-01',
-  './config.js',
+  './config.js?v=20261212-launch-final-01',
   './manifest.webmanifest?v=20261212-launch-final-01',
   './assets/icon.svg?v=20261212-launch-final-01',
   './reference-theme.css?v=20261212-launch-final-01',
