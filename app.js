@@ -151,72 +151,46 @@
     container.append(fallback);
   }
 
-  function optimizedImageUrl(source, width, height, quality = 82) {
-    const url = new URL('https://wsrv.nl/');
-    url.searchParams.set('url', source);
-    url.searchParams.set('w', String(width));
-    url.searchParams.set('h', String(height));
-    url.searchParams.set('fit', 'contain');
-    url.searchParams.set('cbg', 'fff');
-    url.searchParams.set('output', 'webp');
-    url.searchParams.set('q', String(quality));
-    url.searchParams.set('maxage', '1y');
-    return url.toString();
-  }
-
   function productImage(product, className, eager = false) {
     const frame = createElement('div', className);
-    if (!product.image_url) {
+    const originalUrl = text(product.image_url).trim();
+    if (!originalUrl) {
       imageFallback(frame, text(product.name_ar));
       return frame;
     }
 
-    const originalUrl = product.image_url;
     const isCart = className === 'cart-photo';
     const isDetail = className === 'dialog-photo';
-    const sizes = isCart
-      ? '88px'
-      : isDetail
-        ? '(max-width: 760px) 92vw, 48vw'
-        : '(max-width: 760px) 46vw, (max-width: 1100px) 30vw, 240px';
-    const variants = isCart
-      ? [{ width: 180, height: 220 }, { width: 360, height: 440 }]
-      : isDetail
-        ? [{ width: 720, height: 900 }, { width: 1100, height: 1375 }]
-        : [{ width: 360, height: 450 }, { width: 720, height: 900 }];
-
     const image = createElement('img');
-    let originalFallbackUsed = false;
-    const small = optimizedImageUrl(originalUrl, variants[0].width, variants[0].height, isDetail ? 84 : 80);
-    const large = optimizedImageUrl(originalUrl, variants[1].width, variants[1].height, 84);
-
     image.alt = text(product.name_ar) || 'منتج أهل العود';
     image.loading = eager ? 'eager' : 'lazy';
     image.decoding = 'async';
-    image.fetchPriority = eager ? 'high' : 'auto';
-    image.width = variants[0].width;
-    image.height = variants[0].height;
-    image.sizes = sizes;
-    image.referrerPolicy = 'no-referrer';
+    image.fetchPriority = eager ? 'high' : 'low';
+    image.width = isCart ? 180 : 480;
+    image.height = isCart ? 220 : 600;
+    image.sizes = isCart ? '88px' : isDetail ? '(max-width: 760px) 92vw, 48vw' : '(max-width: 760px) 46vw, (max-width: 1100px) 30vw, 240px';
     image.classList.add('image-pending');
-    image.srcset = small + ' ' + variants[0].width + 'w, ' + large + ' ' + variants[1].width + 'w';
-    image.src = small;
 
-    image.addEventListener('load', () => image.classList.remove('image-pending'));
+    // Register handlers before setting src. Safari can complete cached images very quickly.
+    image.addEventListener('load', () => {
+      image.classList.remove('image-pending');
+    }, { once: true });
     image.addEventListener('error', () => {
-      if (!originalFallbackUsed) {
-        originalFallbackUsed = true;
-        image.removeAttribute('srcset');
-        image.src = originalUrl;
-        return;
-      }
+      image.classList.remove('image-pending');
       image.remove();
       imageFallback(frame, text(product.name_ar));
-    });
+    }, { once: true });
+
+    // Use the public Supabase URL directly. The previous third-party transformer
+    // caused failed image requests and forced large original-image fallbacks.
+    image.src = originalUrl;
     frame.append(image);
+
+    if (image.complete && image.naturalWidth > 0) {
+      image.classList.remove('image-pending');
+    }
     return frame;
   }
-
   function initHeroImage() {
     const image = $('.hero-image-frame img[data-original-src]');
     if (!image) return;
@@ -228,10 +202,10 @@
     });
   }
 
-  function renderProductCard(product) {
+  function renderProductCard(product, eager = false) {
     const card = createElement('article', 'product-card');
     const category = createElement('span', 'product-category', categoryFor(product));
-    const photo = productImage(product, 'product-photo');
+    const photo = productImage(product, 'product-photo', eager);
     const name = createElement('h3', 'product-name', text(product.name_ar) || 'منتج أهل العود');
     const description = createElement('p', 'product-description', shortDescription(product));
     const size = cleanSize(product.size);
@@ -290,7 +264,7 @@
       return;
     }
 
-    visible.forEach(product => root.append(renderProductCard(product)));
+    visible.forEach((product, index) => root.append(renderProductCard(product, index < 3)));
   }
 
   function setSearchValue(value) {
