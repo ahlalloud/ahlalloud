@@ -552,7 +552,7 @@
       const value = String(theme[key] || '');
       if (/^#[0-9a-f]{6}$/i.test(value)) document.documentElement.style.setProperty(variable, value);
     });
-    const number = String(settings?.whatsapp_number || config.whatsappNumber || '').replace(/\\D/g, '');
+    const number = String(settings?.whatsapp_number || config.whatsappNumber || '').replace(/\D/g, '');
     if (number) config.whatsappNumber = number;
     const href = number ? 'https://wa.me/' + number : '#contact';
     ['contactWhatsApp', 'footerWhatsApp'].forEach(id => {
