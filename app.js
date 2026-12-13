@@ -260,10 +260,8 @@
       return matchesCategory && matchesOffer && (!query || searchable.includes(query));
     });
 
-    root.replaceChildren();
-    root.setAttribute('aria-busy', 'false');
+    const fragment = document.createDocumentFragment();
     setText('#resultCount', visible.length + ' من ' + state.products.length + ' منتج');
-
     if (!visible.length) {
       const empty = createElement('div', 'empty-state');
       empty.append(createElement('strong', '', 'ما لقينا منتجات مطابقة'));
@@ -278,13 +276,22 @@
         renderProducts();
       });
       empty.append(reset);
-      root.append(empty);
-      return;
+      fragment.append(empty);
+    } else {
+      visible.forEach((product, index) => {
+        try {
+          fragment.append(renderProductCard(product, index < 2));
+        } catch (error) {
+          console.error('AHL product card failed; using safe card:', product?.id, error);
+          try { fragment.append(renderFallbackProductCard(product, index < 2)); }
+          catch (fallbackError) { console.error('AHL safe card failed:', product?.id, fallbackError); }
+        }
+      });
     }
-
-    visible.forEach((product, index) => root.append(renderProductCard(product, index === 0)));
+    root.replaceChildren(fragment);
+    root.hidden = false;
+    root.setAttribute('aria-busy', 'false');
   }
-
   function setSearchValue(value) {
     const input = $('#searchInput');
     if (input) input.value = value;
@@ -552,22 +559,79 @@
     window.location.assign(url);
   }
 
+  function renderFallbackProductCard(product, eager = false) {
+    const card = createElement('article', 'product-card');
+    card.dataset.productId = String(product.id ?? '');
+    const photo = createElement('div', 'product-photo');
+    const image = createElement('img');
+    image.alt = text(product.name_ar) || 'منتج أهل العود';
+    image.loading = eager ? 'eager' : 'lazy';
+    image.decoding = 'async';
+    image.width = 480;
+    image.height = 600;
+    image.addEventListener('error', () => {
+      image.remove();
+      imageFallback(photo, text(product.name_ar));
+    }, { once: true });
+    photo.append(image);
+    const imageUrl = text(product.image_url).trim();
+    if (imageUrl) image.src = imageUrl;
+    else imageFallback(photo, text(product.name_ar));
+    photo.setAttribute('role', 'button');
+    photo.setAttribute('tabindex', '0');
+    photo.addEventListener('click', () => openProductDialog(product.id));
+    const name = createElement('h3', 'product-name', text(product.name_ar) || 'منتج أهل العود');
+    const price = createElement('div', 'product-price');
+    try { appendPrice(price, product); } catch { price.textContent = 'السعر عند الطلب'; }
+    const actions = createElement('div', 'product-actions');
+    const details = createElement('button', 'product-detail-button', 'التفاصيل');
+    details.type = 'button';
+    details.addEventListener('click', () => openProductDialog(product.id));
+    const add = createElement('button', 'product-add-button', 'أضف للسلة');
+    add.type = 'button';
+    add.textContent = 'أضف للسلة';
+    add.addEventListener('click', () => addToCart(product.id));
+    actions.append(details, add);
+    card.append(photo, name, price, actions);
+    return card;
+  }
+
+  function applyCatalog(products) {
+    const root = $('#products');
+    if (!root) return;
+    state.products = Array.isArray(products)
+      ? products.filter(product => product && typeof product === 'object' && product.id !== undefined && product.id !== null)
+      : [];
+    state.cart = state.cart.filter(item =>
+      item && state.products.some(product => String(product.id) === String(item.id))
+    );
+    persistCart();
+    try { renderCategoryFilters(); }
+    catch (error) { console.error('AHL category rendering failed:', error); }
+    try { renderProducts(); }
+    catch (error) {
+      console.error('AHL product grid rendering failed:', error);
+      const fragment = document.createDocumentFragment();
+      state.products.forEach((product, index) => {
+        try { fragment.append(renderFallbackProductCard(product, index < 2)); }
+        catch (cardError) { console.error('AHL fallback card failed:', product.id, cardError); }
+      });
+      root.replaceChildren(fragment);
+    }
+    try { renderCart(); }
+    catch (error) { console.error('AHL cart rendering failed:', error); }
+    if (!state.products.length) root.append(createElement('div', 'empty-state', 'لا توجد منتجات منشورة حاليًا.'));
+    root.setAttribute('aria-busy', 'false');
+    const errorBox = $('#productsError');
+    if (errorBox) errorBox.hidden = true;
+  }
+
   async function loadProducts() {
     const root = $('#products');
     const errorBox = $('#productsError');
     if (!root) return;
     if (errorBox) errorBox.hidden = true;
-    const cacheKey = 'ahl-oud-products-cache-v2';
-    const applyCatalog = products => {
-      state.products = Array.isArray(products) ? products : [];
-      state.cart = state.cart.filter(item => state.products.some(product => String(product.id) === String(item.id)));
-      persistCart();
-      renderCategoryFilters();
-      renderProducts();
-      renderCart();
-      if (!state.products.length) root.append(createElement('div', 'empty-state', 'لا توجد منتجات منشورة حاليًا.'));
-      root.setAttribute('aria-busy', 'false');
-    };
+    const cacheKey = 'ahl-oud-products-cache-v3';
     let cachedProducts = [];
     try {
       const cached = JSON.parse(localStorage.getItem(cacheKey) || '[]');
@@ -575,8 +639,14 @@
     } catch (error) {
       console.warn('AHL product cache could not be read:', error);
     }
-    if (cachedProducts.length) applyCatalog(cachedProducts);
-    else root.setAttribute('aria-busy', 'true');
+
+    if (cachedProducts.length) {
+      try { applyCatalog(cachedProducts); }
+      catch (error) { console.warn('AHL cached catalog could not render:', error); }
+    } else {
+      root.setAttribute('aria-busy', 'true');
+    }
+
     try {
       if (!config.supabaseUrl || !config.supabaseAnonKey) throw new Error('Store configuration is incomplete.');
       const endpoint = config.supabaseUrl.replace(/\/+$/, '') + '/rest/v1/products';
@@ -585,15 +655,12 @@
       params.set('status', 'eq.published');
       params.set('order', 'sort_order.asc,created_at.desc');
       const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 10000);
+      const timeoutId = window.setTimeout(() => controller.abort(), 15000);
       let response;
       try {
         response = await fetch(endpoint + '?' + params.toString(), {
           method: 'GET',
-          headers: {
-            apikey: config.supabaseAnonKey,
-            Accept: 'application/json'
-          },
+          headers: { apikey: config.supabaseAnonKey, Accept: 'application/json' },
           signal: controller.signal,
           cache: 'no-store'
         });
@@ -601,24 +668,43 @@
         window.clearTimeout(timeoutId);
       }
       if (!response.ok) throw new Error('Product request failed: HTTP ' + response.status);
-      const data = await response.json();
-      const products = Array.isArray(data) ? data : [];
-      try {
-        localStorage.setItem(cacheKey, JSON.stringify(products));
-      } catch (error) {
-        console.warn('AHL product cache could not be saved:', error);
-      }
+      const responseData = await response.json();
+      if (!Array.isArray(responseData)) throw new Error('Invalid product catalog response.');
+      const products = responseData.filter(product => product && product.id !== undefined && product.id !== null);
+      if (!products.length) throw new Error('The published product catalog is empty.');
+      try { localStorage.setItem(cacheKey, JSON.stringify(products)); }
+      catch (error) { console.warn('AHL product cache could not be saved:', error); }
       applyCatalog(products);
+      return;
     } catch (error) {
       console.error('AHL storefront refresh failed:', error);
-      if (!cachedProducts.length) {
-        root.setAttribute('aria-busy', 'false');
-        root.replaceChildren();
-        if (errorBox) errorBox.hidden = false;
-      }
+    }
+
+    if (cachedProducts.length) {
+      applyCatalog(cachedProducts);
+      return;
+    }
+
+    try {
+      const fallbackResponse = await fetch('./products.json?v=20261214-catalog-fallback', { cache: 'no-store' });
+      if (!fallbackResponse.ok) throw new Error('Local catalog fallback failed: HTTP ' + fallbackResponse.status);
+      const fallbackData = await fallbackResponse.json();
+      if (!Array.isArray(fallbackData) || !fallbackData.length) throw new Error('Local catalog fallback is empty.');
+      try { localStorage.setItem(cacheKey, JSON.stringify(fallbackData)); } catch {}
+      applyCatalog(fallbackData);
+      return;
+    } catch (fallbackError) {
+      console.error('AHL static catalog fallback failed:', fallbackError);
+    }
+
+    root.setAttribute('aria-busy', 'false');
+    root.replaceChildren();
+    if (errorBox) {
+      const paragraph = errorBox.querySelector('p');
+      if (paragraph) paragraph.textContent = 'تعذر الاتصال بالكتالوج الآن. حاول مرة ثانية بعد لحظات.';
+      errorBox.hidden = false;
     }
   }
-
   function initSearch() {
     const panel = $('#searchPanel');
     const input = $('#searchInput');
