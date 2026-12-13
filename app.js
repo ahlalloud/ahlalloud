@@ -104,12 +104,18 @@
     if (!root) return;
     root.replaceChildren();
 
+    root.hidden = false;
     const order = ['رجالي', 'نسائي', 'للجنسين', 'مسك', 'بخور', 'مباخر', 'بوكسات وهدايا', 'منتجات مميزة'];
     const found = new Set(state.products.map(categoryFor));
     const categories = order.filter(category => found.has(category));
     [...found].filter(category => !order.includes(category)).sort().forEach(category => categories.push(category));
 
-    const filters = [{ value: 'all', label: 'كل المنتجات' }, ...categories.map(value => ({ value, label: value }))];
+    const filters = [
+      { value: 'all', label: 'كل المنتجات' },
+      { value: '__offers', label: 'عروض خاصة' },
+      { value: '__new', label: 'وصل حديثاً' },
+      ...categories.map(value => ({ value, label: value }))
+    ];
     filters.forEach(filter => {
       const button = createElement('button', 'filter-chip', filter.label);
       button.type = 'button';
@@ -164,7 +170,7 @@
     image.alt = text(product.name_ar) || 'منتج أهل العود';
     image.loading = eager || isDetail ? 'eager' : 'lazy';
     image.decoding = 'async';
-    image.fetchPriority = eager || isDetail ? 'high' : 'low';
+    image.fetchPriority = eager || isDetail ? 'high' : 'auto';
     image.width = isCart ? 180 : 480;
     image.height = isCart ? 220 : 600;
     image.sizes = isCart ? '88px' : isDetail ? '(max-width: 760px) 92vw, 48vw' : '(max-width: 760px) 46vw, (max-width: 1100px) 30vw, 240px';
@@ -193,8 +199,22 @@
 
   function renderProductCard(product, eager = false) {
     const card = createElement('article', 'product-card');
+    card.dataset.productId = String(product.id);
     const category = createElement('span', 'product-category', categoryFor(product));
     const photo = productImage(product, 'product-photo', eager);
+    photo.setAttribute('role', 'button');
+    photo.setAttribute('tabindex', '0');
+    photo.setAttribute('aria-label', 'عرض تفاصيل ' + text(product.name_ar));
+    photo.addEventListener('click', event => {
+      if (event.target.closest('.favorite-toggle')) return;
+      openProductDialog(product.id);
+    });
+    photo.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openProductDialog(product.id);
+      }
+    });
     const name = createElement('h3', 'product-name', text(product.name_ar) || 'منتج أهل العود');
     const description = createElement('p', 'product-description', shortDescription(product));
     const size = cleanSize(product.size);
@@ -223,12 +243,20 @@
     const root = $('#products');
     if (!root) return;
     const query = state.search.trim().toLocaleLowerCase('ar');
+    const newestIds = state.filter === '__new'
+      ? new Set([...state.products]
+          .sort((a, b) => Date.parse(b.created_at || 0) - Date.parse(a.created_at || 0))
+          .slice(0, 6)
+          .map(product => String(product.id)))
+      : null;
     const visible = state.products.filter(product => {
-      const matchesCategory = state.filter === 'all' || categoryFor(product) === state.filter;
+      const matchesCategory = state.filter === 'all' || state.filter === '__offers' ||
+        (state.filter === '__new' ? newestIds.has(String(product.id)) : categoryFor(product) === state.filter);
+      const matchesOffer = state.filter !== '__offers' || promoPhase() === 'active';
       const searchable = [
         product.name_ar, product.description_short, product.description, product.category, product.size
       ].map(value => text(value).replace(/[_]+/g, ' ').toLocaleLowerCase('ar')).join(' ');
-      return matchesCategory && (!query || searchable.includes(query));
+      return matchesCategory && matchesOffer && (!query || searchable.includes(query));
     });
 
     root.replaceChildren();
@@ -253,7 +281,7 @@
       return;
     }
 
-    visible.forEach((product, index) => root.append(renderProductCard(product, index < 2)));
+    visible.forEach((product, index) => root.append(renderProductCard(product, index === 0)));
   }
 
   function setSearchValue(value) {
@@ -528,7 +556,7 @@
     const errorBox = $('#productsError');
     if (!root) return;
     if (errorBox) errorBox.hidden = true;
-    const cacheKey = 'ahl-oud-products-cache-v1';
+    const cacheKey = 'ahl-oud-products-cache-v2';
     const applyCatalog = products => {
       state.products = Array.isArray(products) ? products : [];
       state.cart = state.cart.filter(item => state.products.some(product => String(product.id) === String(item.id)));
@@ -618,15 +646,25 @@
   function initNavigation() {
     const nav = $('#mainNav');
     const menu = $('#menuToggle');
-    menu?.addEventListener('click', () => {
+    if (!nav || !menu) return;
+    const closeMenu = () => {
+      nav.classList.remove('open');
+      menu.setAttribute('aria-expanded', 'false');
+    };
+    menu.addEventListener('click', () => {
       const expanded = menu.getAttribute('aria-expanded') === 'true';
       menu.setAttribute('aria-expanded', String(!expanded));
-      nav?.classList.toggle('open', !expanded);
+      nav.classList.toggle('open', !expanded);
     });
-    nav?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
-      nav.classList.remove('open');
-      menu?.setAttribute('aria-expanded', 'false');
-    }));
+    nav.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+    document.addEventListener('click', event => {
+      if (!nav.classList.contains('open')) return;
+      if (nav.contains(event.target) || menu.contains(event.target)) return;
+      closeMenu();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeMenu();
+    });
   }
 
   function initCart() {
