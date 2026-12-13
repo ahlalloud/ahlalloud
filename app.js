@@ -210,6 +210,7 @@
       openProductDialog(product.id);
     });
     photo.addEventListener('keydown', event => {
+      if (event.target.closest('.favorite-toggle')) return;
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
         openProductDialog(product.id);
