@@ -1,22 +1,30 @@
-const CACHE_NAME = 'ahl-al-oud-v20-domain-restored-20261212';
+const CACHE_NAME = 'ahl-al-oud-v21-storefront-functional-20261213';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=20261212-launch-final-03',
-  './app.js?v=20261212-launch-final-03',
-  './config.js?v=20261212-launch-final-03',
-  './manifest.webmanifest?v=20261212-launch-final-03',
-  './assets/icon.svg?v=20261212-launch-final-03',
-  './reference-theme.css?v=20261212-launch-final-03',
-  './reference-theme.js?v=20261212-launch-final-03',
-  './assets/christmas-hero.webp?v=20261212-launch-final-03'
+  './styles.css?v=20261213-stable-final-01',
+  './app.js?v=20261213-stable-final-01',
+  './config.js?v=20261213-stable-final-01',
+  './manifest.webmanifest?v=20261213-stable-final-01',
+  './assets/icon.svg?v=20261213-stable-final-01',
+  './reference-theme.css?v=20261213-stable-final-01',
+  './reference-theme.js?v=20261213-stable-final-01',
+  './assets/christmas-hero.webp?v=20261213-stable-final-01'
 ];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    // Cache only the files required to paint the storefront shell.
-    await cache.addAll(CORE_ASSETS);
+    // Cache shell assets independently: one unavailable optional file must not block the whole site.
+    await Promise.all(CORE_ASSETS.map(async asset => {
+      try {
+        const request = new Request(asset, { cache: 'reload' });
+        const response = await fetch(request);
+        if (response.ok) await cache.put(request, response.clone());
+      } catch (error) {
+        // The page can still load the asset directly from the network.
+      }
+    }));
     await self.skipWaiting();
   })());
 });
@@ -37,6 +45,29 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+
+  // Cache public product images from Supabase so repeat visits and flaky connections
+  // can reuse already downloaded product photos.
+  const isProductImage = url.origin === 'https://ioxsycahiemtbeqsxvlj.supabase.co' &&
+    url.pathname.startsWith('/storage/v1/object/public/product-images/');
+  if (isProductImage) {
+    event.respondWith((async () => {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      try {
+        const response = await fetch(request);
+        if (response.ok || response.type === 'opaque') {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch (error) {
+        return cached || Response.error();
+      }
+    })());
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
 
   const isDocument = request.mode === 'navigate' ||
