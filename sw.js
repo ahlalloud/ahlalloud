@@ -1,7 +1,7 @@
 /* AHL AL-OUD — network-native worker.
    The storefront is online-first. Do not intercept API or product-image requests:
    let Safari fetch Supabase Storage images directly, with the browser's native cache. */
-const WORKER_VERSION = 'ahl-al-oud-v25-network-native-20261214';
+const WORKER_VERSION = 'ahl-al-oud-v26-network-native-20261214';
 
 self.addEventListener('install', event => {
   event.waitUntil(self.skipWaiting());
