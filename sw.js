@@ -57,8 +57,13 @@ self.addEventListener('fetch', event => {
       try {
         const response = await fetch(request);
         if (response.ok || response.type === 'opaque') {
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put(request, response.clone());
+          // A full storage quota must never turn a successfully loaded image into a failure.
+          try {
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(request, response.clone());
+          } catch (cacheError) {
+            // Keep using the network response if the browser cannot cache the image.
+          }
         }
         return response;
       } catch (error) {
