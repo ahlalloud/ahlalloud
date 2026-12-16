@@ -157,6 +157,47 @@
     container.append(fallback);
   }
 
+  function optimizedImageSources(originalUrl, width, height) {
+    const sources = [];
+    try {
+      const imageUrl = new URL(originalUrl);
+      const supabaseOrigin = config.supabaseUrl ? new URL(config.supabaseUrl).origin : '';
+      const isPublicSupabaseImage =
+        imageUrl.protocol === 'https:' &&
+        imageUrl.origin === supabaseOrigin &&
+        imageUrl.pathname.includes('/storage/v1/object/public/');
+
+      if (isPublicSupabaseImage) {
+        const transformed = new URL(imageUrl.href);
+        transformed.pathname = transformed.pathname.replace(
+          '/storage/v1/object/public/',
+          '/storage/v1/render/image/public/'
+        );
+        transformed.searchParams.set('width', String(width));
+        transformed.searchParams.set('height', String(height));
+        transformed.searchParams.set('resize', 'contain');
+        transformed.searchParams.set('quality', '78');
+        sources.push(transformed.href);
+
+        const proxyParams = new URLSearchParams({
+          url: imageUrl.href,
+          w: String(width),
+          h: String(height),
+          fit: 'contain',
+          output: 'webp',
+          q: '78',
+          maxage: '1y'
+        });
+        sources.push('https://wsrv.nl/?' + proxyParams.toString());
+      }
+    } catch (error) {
+      console.warn('AHL image URL could not be optimized:', error);
+    }
+
+    sources.push(originalUrl);
+    return [...new Set(sources)];
+  }
+
   function productImage(product, className, eager = false) {
     const frame = createElement('div', className);
     const originalUrl = text(product.image_url).trim();
@@ -164,26 +205,63 @@
       imageFallback(frame, text(product.name_ar));
       return frame;
     }
+
     const isCart = className === 'cart-photo';
     const isDetail = className === 'dialog-photo';
+    const imageWidth = isCart ? 180 : isDetail ? 720 : 480;
+    const imageHeight = isCart ? 220 : isDetail ? 900 : 600;
     const image = createElement('img');
     image.alt = text(product.name_ar) || 'منتج أهل العود';
     image.loading = eager || isDetail ? 'eager' : 'lazy';
     image.decoding = 'async';
     image.fetchPriority = eager || isDetail ? 'high' : 'auto';
-    image.width = isCart ? 180 : 480;
-    image.height = isCart ? 220 : 600;
+    image.width = imageWidth;
+    image.height = imageHeight;
     image.sizes = isCart ? '88px' : isDetail ? '(max-width: 760px) 92vw, 48vw' : '(max-width: 760px) 46vw, (max-width: 1100px) 30vw, 240px';
-    image.addEventListener('load', () => image.classList.remove('image-pending'), { once: true });
-    image.addEventListener('error', () => {
+
+    const imageSources = optimizedImageSources(originalUrl, imageWidth, imageHeight);
+    let sourceIndex = 0;
+    let fallbackTimer = 0;
+    const shouldTimeout = eager || isDetail;
+
+    const clearFallbackTimer = () => {
+      if (fallbackTimer) window.clearTimeout(fallbackTimer);
+      fallbackTimer = 0;
+    };
+
+    const advanceImageSource = () => {
+      clearFallbackTimer();
+      if (sourceIndex < imageSources.length - 1) {
+        sourceIndex += 1;
+        image.classList.add('image-pending');
+        image.src = imageSources[sourceIndex];
+        if (shouldTimeout && sourceIndex < imageSources.length - 1) {
+          fallbackTimer = window.setTimeout(advanceImageSource, 6500);
+        }
+        return;
+      }
+
       image.classList.remove('image-pending');
       image.remove();
       imageFallback(frame, text(product.name_ar));
+    };
+
+    image.addEventListener('load', () => {
+      clearFallbackTimer();
+      image.classList.remove('image-pending');
     }, { once: true });
+    image.addEventListener('error', advanceImageSource);
     image.classList.add('image-pending');
-    image.src = originalUrl;
+    image.src = imageSources[sourceIndex];
+    if (shouldTimeout && sourceIndex < imageSources.length - 1) {
+      fallbackTimer = window.setTimeout(advanceImageSource, 6500);
+    }
+
     frame.append(image);
-    if (image.complete && image.naturalWidth > 0) image.classList.remove('image-pending');
+    if (image.complete && image.naturalWidth > 0) {
+      clearFallbackTimer();
+      image.classList.remove('image-pending');
+    }
     return frame;
   }
   function initHeroImage() {
@@ -631,6 +709,7 @@
     const errorBox = $('#productsError');
     if (!root) return;
     if (errorBox) errorBox.hidden = true;
+
     const cacheKey = 'ahl-oud-products-cache-v3';
     let cachedProducts = [];
     try {
@@ -647,13 +726,52 @@
       root.setAttribute('aria-busy', 'true');
     }
 
+    let staticCatalog = [];
+    let freshCatalogLoaded = false;
+    let staticCatalogPromise = Promise.resolve([]);
+
+    if (!cachedProducts.length) {
+      staticCatalogPromise = (async () => {
+        const fallbackResponse = await fetch('./products.json?v=20261216-fast-image-load', {
+          cache: 'force-cache'
+        });
+        if (!fallbackResponse.ok) {
+          throw new Error('Local catalog fallback failed: HTTP ' + fallbackResponse.status);
+        }
+
+        const fallbackData = await fallbackResponse.json();
+        if (!Array.isArray(fallbackData)) {
+          throw new Error('Local catalog fallback is invalid.');
+        }
+
+        staticCatalog = fallbackData.filter(product =>
+          product && typeof product === 'object' && product.id !== undefined && product.id !== null
+        );
+        if (!staticCatalog.length) throw new Error('Local catalog fallback is empty.');
+
+        if (!freshCatalogLoaded) {
+          try { localStorage.setItem(cacheKey, JSON.stringify(staticCatalog)); }
+          catch (error) { console.warn('AHL static catalog cache could not be saved:', error); }
+          applyCatalog(staticCatalog);
+        }
+        return staticCatalog;
+      })().catch(error => {
+        console.warn('AHL static catalog could not load:', error);
+        return [];
+      });
+    }
+
     try {
-      if (!config.supabaseUrl || !config.supabaseAnonKey) throw new Error('Store configuration is incomplete.');
+      if (!config.supabaseUrl || !config.supabaseAnonKey) {
+        throw new Error('Store configuration is incomplete.');
+      }
+
       const endpoint = config.supabaseUrl.replace(/\/+$/, '') + '/rest/v1/products';
       const params = new URLSearchParams();
       params.set('select', 'id,name_ar,description_short,description,price_jod,size,category,image_url,status,sort_order,created_at');
       params.set('status', 'eq.published');
       params.set('order', 'sort_order.asc,created_at.desc');
+
       const controller = new AbortController();
       const timeoutId = window.setTimeout(() => controller.abort(), 15000);
       let response;
@@ -667,11 +785,17 @@
       } finally {
         window.clearTimeout(timeoutId);
       }
+
       if (!response.ok) throw new Error('Product request failed: HTTP ' + response.status);
       const responseData = await response.json();
       if (!Array.isArray(responseData)) throw new Error('Invalid product catalog response.');
-      const products = responseData.filter(product => product && product.id !== undefined && product.id !== null);
+
+      const products = responseData.filter(product =>
+        product && product.id !== undefined && product.id !== null
+      );
       if (!products.length) throw new Error('The published product catalog is empty.');
+
+      freshCatalogLoaded = true;
       try { localStorage.setItem(cacheKey, JSON.stringify(products)); }
       catch (error) { console.warn('AHL product cache could not be saved:', error); }
       applyCatalog(products);
@@ -680,22 +804,10 @@
       console.error('AHL storefront refresh failed:', error);
     }
 
-    if (cachedProducts.length) {
-      applyCatalog(cachedProducts);
-      return;
-    }
+    if (cachedProducts.length) return;
 
-    try {
-      const fallbackResponse = await fetch('./products.json?v=20261214-catalog-fallback', { cache: 'no-store' });
-      if (!fallbackResponse.ok) throw new Error('Local catalog fallback failed: HTTP ' + fallbackResponse.status);
-      const fallbackData = await fallbackResponse.json();
-      if (!Array.isArray(fallbackData) || !fallbackData.length) throw new Error('Local catalog fallback is empty.');
-      try { localStorage.setItem(cacheKey, JSON.stringify(fallbackData)); } catch {}
-      applyCatalog(fallbackData);
-      return;
-    } catch (fallbackError) {
-      console.error('AHL static catalog fallback failed:', fallbackError);
-    }
+    if (!staticCatalog.length) await staticCatalogPromise;
+    if (staticCatalog.length) return;
 
     root.setAttribute('aria-busy', 'false');
     root.replaceChildren();
